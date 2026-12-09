@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Activity, ArrowUpRight, BrainCircuit, RefreshCw, Search, ShieldCheck, Sparkles, TrendingUp, Newspaper, ExternalLink, Clock3 } from "lucide-react";
+import { Activity, ArrowUpRight, BrainCircuit, RefreshCw, Search, ShieldCheck, Sparkles, TrendingUp, Newspaper, ExternalLink, Clock3, UserRound, LogOut, Mail, LockKeyhole, X } from "lucide-react";
+import { supabase, supabaseConfigured } from "@/lib/supabase";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 type Asset = {symbol:string;price:number;change24h:number;high24h:number;low24h:number;volume:number;quoteVolume:number;trades:number};
@@ -9,6 +10,8 @@ type News = {title:string;link:string;source:string;publishedAt:string|null;desc
 const money = (n:number) => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:n>=100?2:n>=1?3:6}).format(n);
 const compact = (n:number) => new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:1}).format(n);
 const shortName = (s:string) => s.replace("USDT","");
+
+function GoogleMark(){return <svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.73 6C44.43 37.99 46.98 31.8 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>;}
 
 function TradingViewEmbed({script,config,height=420}:{script:string;config:Record<string,unknown>;height?:number}) {
   const host = useRef<HTMLDivElement>(null);
@@ -50,6 +53,14 @@ function TradingViewEmbed({script,config,height=420}:{script:string;config:Recor
 
 export default function Home() {
   const [assets,setAssets] = useState<Asset[]>([]);
+  const [session,setSession] = useState<any>(null);
+  const [authOpen,setAuthOpen] = useState(false);
+  const [authMode,setAuthMode] = useState<"signin"|"signup">("signin");
+  const [authEmail,setAuthEmail] = useState("");
+  const [authPassword,setAuthPassword] = useState("");
+  const [authBusy,setAuthBusy] = useState(false);
+  const [authMessage,setAuthMessage] = useState("");
+  const [workspaceReady,setWorkspaceReady] = useState(false);
   const [news,setNews] = useState<News[]>([]);
   const [selected,setSelected] = useState("BTCUSDT");
   const [candles,setCandles] = useState<{time:string;price:number}[]>([]);
@@ -97,15 +108,37 @@ export default function Home() {
   },[selected]);
 
   useEffect(() => {
-    try {
-      const savedPortfolio=localStorage.getItem("cs-portfolio-v1");
-      const savedAlerts=localStorage.getItem("cs-alerts-v1");
-      if(savedPortfolio)setPortfolio(JSON.parse(savedPortfolio));
-      if(savedAlerts)setAlerts(JSON.parse(savedAlerts));
-    } catch {}
+    if(!supabase)return;
+    supabase.auth.getSession().then(({data})=>setSession(data.session));
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,nextSession)=>{setSession(nextSession);setWorkspaceReady(false);});
+    return ()=>subscription.unsubscribe();
   },[]);
-  useEffect(()=>{localStorage.setItem("cs-portfolio-v1",JSON.stringify(portfolio));},[portfolio]);
-  useEffect(()=>{localStorage.setItem("cs-alerts-v1",JSON.stringify(alerts));},[alerts]);
+  useEffect(() => {
+    let cancelled=false;
+    async function loadWorkspace(){
+      setWorkspaceReady(false);
+      if(session?.user?.id && supabase){
+        const {data,error}=await supabase.from("user_workspace").select("portfolio,alerts").eq("user_id",session.user.id).maybeSingle();
+        if(cancelled)return;
+        if(!error&&data){setPortfolio(Array.isArray(data.portfolio)?data.portfolio:[]);setAlerts(Array.isArray(data.alerts)?data.alerts:[]);}
+        else if(error)setAuthMessage("Cloud workspace is not ready. Run supabase/schema.sql in your Supabase SQL Editor.");
+        setWorkspaceReady(true);
+      }else{
+        try{const savedPortfolio=localStorage.getItem("cs-portfolio-v1:guest");const savedAlerts=localStorage.getItem("cs-alerts-v1:guest");if(savedPortfolio)setPortfolio(JSON.parse(savedPortfolio));if(savedAlerts)setAlerts(JSON.parse(savedAlerts));}catch{}
+        setWorkspaceReady(true);
+      }
+    }
+    loadWorkspace();
+    return ()=>{cancelled=true;};
+  },[session?.user?.id]);
+  useEffect(()=>{
+    if(!workspaceReady)return;
+    if(session?.user?.id && supabase){
+      const timer=setTimeout(()=>{supabase.from("user_workspace").upsert({user_id:session.user.id,portfolio,alerts,updated_at:new Date().toISOString()},{onConflict:"user_id"}).then(({error})=>{if(error)setAuthMessage("Could not sync your workspace. Check the Supabase table and RLS policies.");});},500);
+      return ()=>clearTimeout(timer);
+    }
+    if(!session){localStorage.setItem("cs-portfolio-v1:guest",JSON.stringify(portfolio));localStorage.setItem("cs-alerts-v1:guest",JSON.stringify(alerts));}
+  },[portfolio,alerts,session?.user?.id,workspaceReady]);
   useEffect(()=>{
     if(!assets.length)return;
     setAlerts(current=>current.map(alert=>{
@@ -149,6 +182,30 @@ export default function Home() {
   function addAlert(){const price=Number(alertPrice);if(price<=0||!Number.isFinite(price))return;setAlerts(old=>[{id:crypto.randomUUID(),symbol:alertSymbol,direction:alertDirection,price,active:true,triggered:false},...old]);setAlertPrice("");}
 
 
+  async function submitAuth(){
+    if(!supabase){setAuthMessage("Authentication is not configured yet. Add the Supabase environment variables in Vercel.");return;}
+    setAuthBusy(true);setAuthMessage("");
+    try{
+      if(authMode==="signup"){
+        const {data,error}=await supabase.auth.signUp({email:authEmail,password:authPassword,options:{emailRedirectTo:window.location.origin}});
+        if(error)throw error;
+        if(!data.session)setAuthMessage("Account created. Check your email to confirm your address, then sign in.");
+        else{setAuthOpen(false);setAuthPassword("");}
+      }else{
+        const {error}=await supabase.auth.signInWithPassword({email:authEmail,password:authPassword});
+        if(error)throw error;
+        setAuthOpen(false);setAuthPassword("");
+      }
+    }catch(e){setAuthMessage(e instanceof Error?e.message:"Authentication failed.");}
+    finally{setAuthBusy(false);}
+  }
+  async function signInGoogle(){
+    if(!supabase){setAuthMessage("Authentication is not configured. Add Supabase URL and publishable key in Vercel.");return;}
+    const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin}});
+    if(error)setAuthMessage(error.message);
+  }
+  async function signOut(){if(supabase)await supabase.auth.signOut();setAuthOpen(false);}
+
   async function analyze() {
     setThinking(true); setAnswer("");
     try {
@@ -172,7 +229,7 @@ export default function Home() {
       <a className="nav-item" href="#alerts"><Activity size={17}/> Alerts</a>
     </aside>
     <section className="main">
-      <header className="topbar"><div><div className="eyebrow">LIVE — MARKET OVERVIEW</div><h1>Market overview</h1></div><div className="top-actions"><span className="live-pill"><i/> LIVE DATA</span><button className="icon-button" onClick={refresh} aria-label="Refresh"><RefreshCw size={17}/></button><span className="avatar">CS</span></div></header>
+      <header className="topbar"><div><div className="eyebrow">LIVE — MARKET OVERVIEW</div><h1>Market overview</h1></div><div className="top-actions"><span className="live-pill"><i/> LIVE DATA</span><button className="icon-button" onClick={refresh} aria-label="Refresh"><RefreshCw size={17}/></button>{session?<button className="account-button" onClick={()=>setAuthOpen(true)}><UserRound size={15}/>{session.user.email?.split("@")[0]||"Account"}</button>:<button className="account-button" onClick={()=>{setAuthOpen(true);setAuthMessage("");}}><UserRound size={15}/> Sign in</button>}</div></header>
       {error&&<div className="notice">Market data connection issue: {error}. Retrying automatically.</div>}
       <section className="welcome" id="overview"><div><div className="eyebrow">YOUR MARKET, DECODED</div><h2>See the signal.<br/><span>Understand the risk.</span></h2><p>Real-time market intelligence with AI-assisted analysis, risk context and market-moving headlines.</p></div><div className="welcome-art"><div className="orb orb-one"/><div className="orb orb-two"/><div className="orb-core"><ShieldCheck size={42}/></div><div className="orbit-ring"/></div></section>
       <section className="stats-grid">
@@ -263,6 +320,7 @@ export default function Home() {
         <div className="panel"><div className="panel-head"><div><div className="eyebrow">SENTINEL INTELLIGENCE</div><h3><Activity size={18}/> Market pulse</h3></div><span className="tiny-live">● LIVE</span></div><div className="pulse-grid"><div><span>Tracked markets</span><b>{assets.length||"—"}</b></div><div><span>Gainers</span><b className="positive">{assets.length?gainers:"—"}</b></div><div><span>Losers</span><b className="negative">{assets.length?assets.length-gainers:"—"}</b></div><div><span>24h volume</span><b>{assets.length?"$"+compact(totalVolume):"—"}</b></div></div><p className="pulse-note">Snapshot based on the Binance Spot pairs monitored above. Market conditions can change quickly.</p></div>
       </section>
       <footer><span>CRYPTO SENTINEL © {new Date().getFullYear()}</span><span>Market data: Binance Spot · Charts and widgets: TradingView</span><span>{updated?"Updated "+new Date(updated).toLocaleTimeString():"Connecting to market feed…"}</span></footer>
+      {authOpen&&<div className="auth-overlay" role="dialog" aria-modal="true" aria-label="Account access"><div className="auth-modal"><button className="auth-close" onClick={()=>setAuthOpen(false)} aria-label="Close"><X size={18}/></button>{session?<><div className="auth-mark"><UserRound size={22}/></div><div className="eyebrow">YOUR ACCOUNT</div><h2>Workspace session</h2><p className="auth-subtitle">{session.user.email}</p><div className="auth-note">Your portfolio and alerts are synced to your personal account.</div><button className="auth-submit" onClick={signOut}><LogOut size={16}/> Sign out</button></>:<><div className="auth-mark"><ShieldCheck size={23}/></div><div className="eyebrow">CRYPTO SENTINEL ACCOUNT</div><h2>{authMode==="signin"?"Welcome back":"Create your account"}</h2><p className="auth-subtitle">Sign in to keep your portfolio and alerts synced across devices.</p><button className="google-auth" onClick={signInGoogle}><GoogleMark/> Continue with Google</button><div className="auth-divider"><span>OR WITH EMAIL</span></div><label>Email address<div className="auth-input"><Mail size={15}/><input type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} placeholder="you@example.com"/></div></label><label>Password<div className="auth-input"><LockKeyhole size={15}/><input type="password" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} placeholder="At least 6 characters"/></div></label><button className="auth-submit" disabled={authBusy||!authEmail||authPassword.length<6} onClick={submitAuth}>{authBusy?"Please wait…":authMode==="signin"?"Sign in":"Create account"}</button><p className="auth-switch">{authMode==="signin"?"New to Crypto Sentinel?":"Already have an account?"} <button onClick={()=>{setAuthMode(authMode==="signin"?"signup":"signin");setAuthMessage("");}}>{authMode==="signin"?"Create account":"Sign in"}</button></p></>}{authMessage&&<div className="auth-message">{authMessage}</div>}</div></div>}
     </section>
   </main>;
 }
