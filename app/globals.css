@@ -506,3 +506,10 @@
 @media(max-width:1150px){.news-redesign-layout{grid-template-columns:minmax(0,1fr) 285px}.news-compact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.news-compact-card:nth-child(3){display:none}}
 @media(max-width:850px){.news-redesign-layout{grid-template-columns:1fr}.news-market-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.news-heatmap-panel{grid-column:1/-1}.news-compact-card:nth-child(3){display:flex}}
 @media(max-width:600px){.news-redesign-heading{align-items:flex-start;flex-direction:column}.news-redesign-heading h2{font-size:21px}.news-redesign-filters{align-items:flex-start;flex-direction:column}.news-feature-card{grid-template-columns:1fr}.news-feature-image{height:165px;min-height:165px}.news-feature-copy{padding:14px}.news-feature-copy h3{font-size:16px}.news-compact-grid,.news-market-sidebar{grid-template-columns:1fr}.news-heatmap-panel{grid-column:auto}.news-compact-card:nth-child(3){display:flex}.news-bottom-line{flex-direction:column}}
+
+/* Remove the excessive vertical gap before Intelligence Tools */
+.news-redesign{margin-bottom:0!important;padding-bottom:0!important}
+.news-redesign-layout{margin-bottom:0!important}
+.news-redesign+#intelligence{margin-top:8px!important;padding-top:0!important}
+#intelligence.lower-grid{margin-top:8px!important}
+@media(max-width:760px){.news-redesign+#intelligence{margin-top:10px!important}#intelligence.lower-grid{margin-top:10px!important}}
