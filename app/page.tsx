@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Activity, ArrowUpRight, BrainCircuit, RefreshCw, Search, ShieldCheck, Sparkles, TrendingUp, Newspaper, ExternalLink, Clock3, UserRound, LogOut, Mail, LockKeyhole, X, Wallet } from "lucide-react";
+import { Activity, ArrowUpRight, BrainCircuit, RefreshCw, Search, ShieldCheck, Sparkles, TrendingUp, Newspaper, ExternalLink, Clock3, UserRound, LogOut, Mail, LockKeyhole, X, Wallet, MessageCircle, Send, Maximize2, Minimize2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -72,6 +72,8 @@ export default function Home() {
   const [question,setQuestion] = useState("Give me a concise market overview and identify the main risks.");
   const [answer,setAnswer] = useState("");
   const [thinking,setThinking] = useState(false);
+  const [chatOpen,setChatOpen] = useState(false);
+  const [aiDepth,setAiDepth] = useState(false);
   const [error,setError] = useState("");
   const [newsFilter,setNewsFilter] = useState("All");
   const [sentimentFilter,setSentimentFilter] = useState("All");
@@ -428,9 +430,22 @@ export default function Home() {
       </section>
 
       <section className="content-grid lower-grid" id="intelligence">
-        <div className="panel ai-panel"><div className="panel-head"><div><div className="eyebrow">MARKET ANALYSIS</div><h3><Sparkles size={18}/> Sentinel AI</h3></div><span className="ai-tag">GROQ POWERED</span></div><p className="panel-desc">Ask for an evidence-aware market briefing using live tracked prices and recent headlines when available.</p><textarea value={question} onChange={e=>setQuestion(e.target.value)} rows={3} placeholder="Ask about market conditions, risk or scenarios…"/><button className="primary-button" onClick={analyze} disabled={thinking||!question.trim()}>{thinking?<><RefreshCw className="spin" size={16}/> Analyzing…</>:<><BrainCircuit size={16}/> Analyze market</>}</button>{answer&&<div className="ai-answer"><b>MARKET ANALYSIS</b><p>{answer}</p></div>}</div>
+        
         <div className="panel"><div className="panel-head"><div><div className="eyebrow">SENTINEL INTELLIGENCE</div><h3><Activity size={18}/> Market pulse</h3></div><span className="tiny-live">● LIVE</span></div><div className="pulse-grid"><div><span>Tracked markets</span><b>{assets.length||"—"}</b></div><div><span>Gainers</span><b className="positive">{assets.length?gainers:"—"}</b></div><div><span>Losers</span><b className="negative">{assets.length?assets.length-gainers:"—"}</b></div><div><span>24h volume</span><b>{assets.length?"$"+compact(totalVolume):"—"}</b></div></div><p className="pulse-note">Snapshot based on the Binance Spot pairs monitored above. Market conditions can change quickly.</p></div>
       </section>
+      <div className="sentinel-chat-root">
+        {chatOpen&&<section className="sentinel-chat-window" aria-label="Sentinel AI chat">
+          <header className="sentinel-chat-head"><div className="sentinel-chat-brand"><span className="sentinel-chat-orb"><BrainCircuit size={19}/></span><span><b>Sentinel AI</b><small><i/> GROQ MULTI-AGENT · ONLINE</small></span></div><div className="sentinel-chat-actions"><button type="button" onClick={()=>setAiDepth(v=>!v)} title="Toggle 3D response view"><Maximize2 size={16}/></button><button type="button" onClick={()=>setChatOpen(false)} aria-label="Close chat"><Minimize2 size={16}/></button></div></header>
+          <div className="sentinel-chat-body">
+            <div className="sentinel-chat-welcome"><div className="sentinel-welcome-orbit"><span/><span/><span/></div><div><b>Market intelligence, on demand.</b><p>Ask about price action, market risks, headlines or conditional scenarios. I’ll use the latest tracked market snapshot.</p></div></div>
+            {answer&&<article className={"sentinel-ai-response "+(aiDepth?"depth-mode":"")}><div className="sentinel-response-top"><span><Sparkles size={14}/> ANALYSIS</span><button type="button" onClick={()=>setAiDepth(v=>!v)}>{aiDepth?"FLAT VIEW":"3D VIEW"}</button></div><div className="sentinel-response-content">{answer.split(/\n+/).filter(Boolean).map((line,i)=><p key={i}>{line}</p>)}</div><div className="sentinel-response-foot">Evidence-aware · Not financial advice</div></article>}
+            {thinking&&<div className="sentinel-thinking"><span/><span/><span/> Analyzing live context with Groq agents…</div>}
+            {!answer&&!thinking&&<div className="sentinel-suggestions"><button type="button" onClick={()=>setQuestion("What are the biggest risks in the current crypto market?")}>What are the key market risks?</button><button type="button" onClick={()=>setQuestion("Compare BTC, ETH and SOL using the latest tracked market data.")}>Compare BTC, ETH and SOL</button><button type="button" onClick={()=>setQuestion("Build bullish, bearish and neutral scenarios for the current market.")}>Explore market scenarios</button></div>}
+          </div>
+          <form className="sentinel-chat-compose" onSubmit={e=>{e.preventDefault();analyze();}}><textarea value={question} onChange={e=>setQuestion(e.target.value)} rows={2} placeholder="Ask Sentinel anything…" onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();if(!thinking&&question.trim())analyze();}}}/><button type="submit" disabled={thinking||!question.trim()} aria-label="Send message"><Send size={17}/></button></form>
+        </section>}
+        <button className={"sentinel-chat-launcher "+(chatOpen?"is-open":"")} onClick={()=>setChatOpen(v=>!v)} aria-label={chatOpen?"Close Sentinel AI":"Open Sentinel AI"}>{chatOpen?<X size={22}/>:<><span className="launcher-pulse"/><BrainCircuit size={23}/><span className="launcher-label">ASK SENTINEL</span></>}</button>
+      </div>
       <footer><span>CRYPTO SENTINEL © {new Date().getFullYear()}</span><span>Market data: Binance Spot · Charts and widgets: TradingView</span><span>{updated?"Updated "+new Date(updated).toLocaleTimeString():"Connecting to market feed…"}</span></footer>
       {authOpen&&<div className="auth-overlay" role="dialog" aria-modal="true" aria-label="Account access"><div className="auth-modal"><button className="auth-close" onClick={()=>setAuthOpen(false)} aria-label="Close"><X size={18}/></button>{session?<><div className="auth-mark"><UserRound size={22}/></div><div className="eyebrow">YOUR ACCOUNT</div><h2>Workspace session</h2><p className="auth-subtitle">{session.user.email}</p><div className="auth-note">Your portfolio and alerts are synced to your personal account.</div><button className="auth-submit" onClick={signOut}><LogOut size={16}/> Sign out</button></>:<><div className="auth-mark"><ShieldCheck size={23}/></div><div className="eyebrow">CRYPTO SENTINEL ACCOUNT</div><h2>{authMode==="signin"?"Welcome back":"Create your account"}</h2><p className="auth-subtitle">Sign in to keep your portfolio and alerts synced across devices.</p><button className="google-auth" onClick={signInGoogle}><GoogleMark/> Continue with Google</button><div className="auth-divider"><span>OR WITH EMAIL</span></div><label>Email address<div className="auth-input"><Mail size={15}/><input type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} placeholder="you@example.com"/></div></label><label>Password<div className="auth-input"><LockKeyhole size={15}/><input type="password" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} placeholder="At least 6 characters"/></div></label><button className="auth-submit" disabled={authBusy||!authEmail||authPassword.length<6} onClick={submitAuth}>{authBusy?"Please wait…":authMode==="signin"?"Sign in":"Create account"}</button><p className="auth-switch">{authMode==="signin"?"New to Crypto Sentinel?":"Already have an account?"} <button onClick={()=>{setAuthMode(authMode==="signin"?"signup":"signin");setAuthMessage("");}}>{authMode==="signin"?"Create account":"Sign in"}</button></p></>}{authMessage&&<div className="auth-message">{authMessage}</div>}</div></div>}
     </section>
