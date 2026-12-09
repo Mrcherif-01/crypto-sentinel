@@ -6,6 +6,7 @@ export type NewsItem = {
   source: string;
   publishedAt: string | null;
   description: string;
+  imageUrl?: string;
 };
 
 const FEEDS = [
@@ -24,12 +25,29 @@ const parser = new XMLParser({
 function cleanText(value: unknown): string {
   if (typeof value !== "string") return "";
   return value.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\\s+/g, " ").trim();
 }
 
 function asArray<T>(value: T | T[] | undefined): T[] {
   if (value === undefined) return [];
   return Array.isArray(value) ? value : [value];
+}
+
+function extractImage(entry: any): string | undefined {
+  const candidates = [
+    entry.enclosure?.["@_url"],
+    entry["media:content"]?.["@_url"],
+    entry["media:thumbnail"]?.["@_url"],
+    entry["media:content"]?.url,
+    entry.image?.url
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate === "string" && /^https:\/\//i.test(candidate)) return candidate;
+  }
+  const html = [entry.description, entry["content:encoded"], entry.content?.["#text"], entry.content]
+    .filter(value => typeof value === "string").join(" ");
+  const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  return match && /^https:\/\//i.test(match[1]) ? match[1] : undefined;
 }
 
 async function fetchFeed(feed: { name: string; url: string }): Promise<NewsItem[]> {
@@ -55,7 +73,8 @@ async function fetchFeed(feed: { name: string; url: string }): Promise<NewsItem[
         link: String(link),
         source: feed.name,
         publishedAt: dateValue && !Number.isNaN(dateValue.getTime()) ? dateValue.toISOString() : null,
-        description: cleanText(entry.description ?? entry.summary ?? entry.content?.["#text"] ?? entry.content).slice(0, 320)
+        description: cleanText(entry.description ?? entry.summary ?? entry.content?.["#text"] ?? entry.content).slice(0, 320),
+        imageUrl: extractImage(entry)
       };
     }).filter((item: NewsItem) => item.title && item.link);
   } catch {
