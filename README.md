@@ -46,12 +46,16 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 
 Never commit `.env.local` or expose `GROQ_API_KEY` in a `NEXT_PUBLIC_` variable.
 
-## Supabase setup
+## Supabase authentication and per-user workspace
 
 1. Create a Supabase project.
-2. Run `supabase/schema.sql` in its SQL Editor.
-3. Configure the environment variables above.
-4. Configure Supabase Auth redirect URLs for local and production domains.
+2. In **Project Settings → API**, copy the Project URL and publishable key.
+3. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to Vercel Environment Variables, then redeploy.
+4. In **SQL Editor**, run the complete `supabase/schema.sql` script. It creates the `user_workspace` table and row-level security policies so each signed-in user can access only their own portfolio and alerts.
+5. In **Authentication → Providers**, enable **Email** and **Google**.
+6. For Google, create a Google OAuth Web application in Google Cloud Console. Add the Supabase OAuth callback URL shown in the Supabase Google provider settings to the Google client Authorized redirect URIs, then paste the Google Client ID and Client Secret into Supabase.
+7. In **Authentication → URL Configuration**, set the Site URL to `https://crypto-sentinel-4xsc.vercel.app` and add that URL plus `http://localhost:3000` to the allowed redirect URLs.
+8. Redeploy the Vercel project after setting environment variables. Email sign-up may require email confirmation depending on your Supabase Auth settings.
 
 ## Deploy
 
