@@ -134,7 +134,9 @@ export default function Home() {
   useEffect(()=>{
     if(!workspaceReady)return;
     if(session?.user?.id && supabase){
-      const timer=setTimeout(()=>{supabase.from("user_workspace").upsert({user_id:session.user.id,portfolio,alerts,updated_at:new Date().toISOString()},{onConflict:"user_id"}).then(({error})=>{if(error)setAuthMessage("Could not sync your workspace. Check the Supabase table and RLS policies.");});},500);
+      const client=supabase;
+      const userId=session.user.id;
+      const timer=setTimeout(()=>{client.from("user_workspace").upsert({user_id:userId,portfolio,alerts,updated_at:new Date().toISOString()},{onConflict:"user_id"}).then(({error})=>{if(error)setAuthMessage("Could not sync your workspace. Check the Supabase table and RLS policies.");});},500);
       return ()=>clearTimeout(timer);
     }
     if(!session){localStorage.setItem("cs-portfolio-v1:guest",JSON.stringify(portfolio));localStorage.setItem("cs-alerts-v1:guest",JSON.stringify(alerts));}
