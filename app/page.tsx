@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Activity, ArrowUpRight, BrainCircuit, RefreshCw, Search, ShieldCheck, Sparkles, TrendingUp, Newspaper, ExternalLink, Clock3, UserRound, LogOut, Mail, LockKeyhole, X } from "lucide-react";
+import Link from "next/link";
+import { Activity, ArrowUpRight, BrainCircuit, RefreshCw, Search, ShieldCheck, Sparkles, TrendingUp, Newspaper, ExternalLink, Clock3, UserRound, LogOut, Mail, LockKeyhole, X, Wallet } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -70,7 +71,6 @@ export default function Home() {
   const [query,setQuery] = useState("");
   const [question,setQuestion] = useState("Give me a concise market overview and identify the main risks.");
   const [answer,setAnswer] = useState("");
-  const [agentNames,setAgentNames] = useState<string[]>([]);
   const [thinking,setThinking] = useState(false);
   const [error,setError] = useState("");
   const [newsFilter,setNewsFilter] = useState("All");
@@ -254,7 +254,7 @@ export default function Home() {
     setThinking(true); setAnswer("");
     try {
       const r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,assets,news:news.slice(0,6)})});
-      const d=await r.json(); if(!r.ok) throw new Error(d.error||"AI analysis failed"); setAnswer(d.answer); setAgentNames(d.agents ?? []);
+      const d=await r.json(); if(!r.ok) throw new Error(d.error||"AI analysis failed"); setAnswer(d.answer);
     } catch(e) {setAnswer(e instanceof Error?e.message:"AI analysis unavailable. Check GROQ_API_KEY in Vercel.");}
     finally {setThinking(false);}
   }
