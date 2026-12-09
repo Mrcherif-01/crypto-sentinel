@@ -373,59 +373,46 @@ export default function Home() {
         <div className="panel alert-builder"><label>Asset<select value={alertSymbol} onChange={e=>setAlertSymbol(e.target.value)}>{["BTCUSDT","ETHUSDT","SOLUSDT","BNBUSDT","XRPUSDT","ADAUSDT"].map(s=><option key={s} value={s}>{shortName(s)}</option>)}</select></label><label>Condition<select value={alertDirection} onChange={e=>setAlertDirection(e.target.value as "above"|"below")}><option value="above">Price rises above</option><option value="below">Price falls below</option></select></label><label>Target price (USD)<input type="number" min="0" step="any" value={alertPrice} onChange={e=>setAlertPrice(e.target.value)} placeholder="Target price"/></label><button className="primary-button" onClick={addAlert}>Create alert</button></div>
         <div className="panel"><div className="panel-head"><h3>Configured alerts</h3><span className="news-count">{alerts.length} total</span></div>{alerts.length?alerts.map(a=><div className="alert-row" key={a.id}><span className={"sentiment-tag "+(a.triggered?"positive":"neutral")}>{a.triggered?"Triggered":a.active?"Active":"Paused"}</span><b>{shortName(a.symbol)}</b><span>{a.direction==="above"?"Above":"Below"} {money(a.price)}</span><button onClick={()=>setAlerts(old=>old.filter(x=>x.id!==a.id))}>Delete</button></div>):<p className="muted">No alerts configured yet.</p>}{alertEvents.length>0&&<div className="alert-events"><b>Recent triggers</b>{alertEvents.map((e,i)=><p key={i}>{e}</p>)}</div>}</div>
       </section>
-      <section className="news-workspace" id="news">
-        <div className="section-heading"><div><div className="eyebrow">NEWSROOM & MARKET CONTEXT</div><h2>News & market intelligence</h2><p>Editorial headlines, market breadth and visual context in one workspace.</p></div><span className="live-pill"><i/> LIVE FEEDS</span></div>
-        <div className="news-layout">
-          <div className="news-column">
-            <div className="panel news-feed-panel">
-              <div className="panel-head"><div><div className="eyebrow">EDITORIAL DESK</div><h3><Newspaper size={18}/> Latest crypto headlines</h3></div><span className="news-count">{news.length} stories</span></div>
-              <div className="news-filters">{["All",...Array.from(new Set(news.map(n=>n.source)))].map(source=><button key={source} className={newsFilter===source?"selected":""} onClick={()=>setNewsFilter(source)}>{source}</button>)}</div>
-              <div className="editorial-list">
-                {visibleNews.length?visibleNews.slice(0,8).map((n,i)=><a className={"editorial-card "+(i===0?"featured":"")} key={n.link+i} href={n.link} target="_blank" rel="noreferrer">
-                  {n.imageUrl?<div className="editorial-image" style={{backgroundImage:"linear-gradient(180deg,transparent 30%,rgba(5,10,15,.75)),url('"+n.imageUrl.replace(/'/g,"%27")+"')"}}/>:<div className="editorial-image editorial-image-fallback"><Newspaper size={28}/><span>CRYPTO BRIEFING</span></div>}
-                  <div className="editorial-copy"><div className="editorial-meta"><span>{n.source}</span><span><Clock3 size={12}/>{n.publishedAt?new Date(n.publishedAt).toLocaleString():"Recent"}</span></div><h4>{n.title}</h4>{n.description&&<p>{n.description}</p>}<span className="read-story">Read full story <ExternalLink size={12}/></span></div>
-                </a>):<div className="news-empty">No stories available from the selected feed. Try another source or refresh later.</div>}
-              </div>
-            </div>
-            <div className="panel global-coverage-panel">
-              <div className="coverage-header">
-                <div className="coverage-title">
-                  <div className="eyebrow">GLOBAL MARKET COVERAGE</div>
-                  <h3>Crypto news intelligence</h3>
-                  <p>Market-moving headlines gathered from crypto publications, organized into a clean live newsroom.</p>
-                </div>
-                <div className="coverage-header-actions">
-                  <span className="coverage-live"><i/> FEED ACTIVE</span>
-                  <a href="https://www.tradingview.com/markets/cryptocurrencies/news/" target="_blank" rel="noreferrer">TradingView markets <ExternalLink size={12}/></a>
-                </div>
-              </div>
-              <div className="coverage-stats">
-                <div><span>HEADLINES IN FEED</span><b>{news.length}</b></div>
-                <div><span>NEWS SOURCES</span><b>{new Set(news.map(n=>n.source)).size}</b></div>
-                <div><span>DISPLAYING</span><b>{Math.min(visibleNews.length,6)} <small>/ {visibleNews.length}</small></b></div>
-              </div>
-              <div className="coverage-toolbar">
-                <div><span className="coverage-section-label">LATEST STORIES</span><span className="coverage-updated">{updated?"Market data refreshed "+new Date(updated).toLocaleTimeString():"Latest available headlines"}</span></div>
-                <div className="coverage-filters">{["All",...Array.from(new Set(news.map(n=>n.source)))].slice(0,5).map(source=><button key={source} className={newsFilter===source?"active":""} onClick={()=>setNewsFilter(source)}>{source}</button>)}</div>
-              </div>
-              <div className="coverage-story-grid">
-                {visibleNews.length?visibleNews.slice(0,6).map((n,i)=><a className={"coverage-story "+(i===0?"coverage-featured":"")} key={n.link+i} href={n.link} target="_blank" rel="noreferrer">
-                  <div className="coverage-story-image">{n.imageUrl?<img src={n.imageUrl} alt="" loading="lazy"/>:<div className="coverage-image-fallback"><Newspaper size={24}/><span>MARKET BRIEF</span></div>}<span className="coverage-index">{String(i+1).padStart(2,"0")}</span></div>
-                  <div className="coverage-story-content">
-                    <div className="coverage-story-meta"><span>{n.source}</span><span>{n.publishedAt?new Date(n.publishedAt).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"Latest"}</span></div>
-                    <h4>{n.title}</h4>
-                    {n.description&&<p>{n.description}</p>}
-                    <div className="coverage-story-link">Read story <ExternalLink size={11}/></div>
-                  </div>
-                </a>):<div className="news-empty">No headlines available for this source. Select another publisher or refresh the news feed.</div>}
-              </div>
-              <div className="coverage-footer"><span>Aggregated from external crypto news publishers · Headlines may be delayed.</span><a href="https://www.tradingview.com/markets/cryptocurrencies/news/" target="_blank" rel="noreferrer">Explore global coverage on TradingView <ArrowUpRight size={12}/></a></div>
-            </div>
+      <section className="news-workspace news-redesign" id="news">
+        <div className="news-redesign-heading">
+          <div><div className="eyebrow">09 · NEWS & INSIGHTS</div><h2>News & Market Intelligence</h2><p>Curated crypto news, live market context and key movers.</p></div>
+          <span className="live-pill"><i/> LIVE FEEDS</span>
+        </div>
+        <div className="news-redesign-filters">
+          <div className="news-topic-pills"><button className={newsFilter==="All"?"selected":""} onClick={()=>setNewsFilter("All")}>All News</button>{Array.from(new Set(news.map(n=>n.source))).slice(0,5).map(source=><button key={source} className={newsFilter===source?"selected":""} onClick={()=>setNewsFilter(source)}>{source}</button>)}</div>
+          <span className="news-source-count">{visibleNews.length} STORIES · {new Set(news.map(n=>n.source)).size} SOURCES</span>
+        </div>
+        <div className="news-redesign-layout">
+          <div className="news-editorial-main">
+            {visibleNews.length>0?<>
+              {visibleNews[0]&&<a className="news-feature-card" href={visibleNews[0].link} target="_blank" rel="noreferrer">
+                <div className="news-feature-image">{visibleNews[0].imageUrl?<img src={visibleNews[0].imageUrl} alt="" loading="lazy"/>:<div className="news-feature-fallback"><Newspaper size={36}/><span>FEATURED MARKET STORY</span></div>}<span className="news-feature-badge">✦ FEATURED</span></div>
+                <div className="news-feature-copy"><div className="news-card-meta"><span>{visibleNews[0].source}</span><span>{visibleNews[0].publishedAt?new Date(visibleNews[0].publishedAt).toLocaleString(): "Latest"}</span></div><h3>{visibleNews[0].title}</h3><p>{visibleNews[0].description||"Open the original publisher story for the full report and market context."}</p><span className="news-read-link">Read full story <ExternalLink size={13}/></span></div>
+              </a>}
+              <div className="news-compact-grid">{visibleNews.slice(1,4).map((n,i)=><a className="news-compact-card" key={n.link+i} href={n.link} target="_blank" rel="noreferrer">
+                <div className="news-compact-image">{n.imageUrl?<img src={n.imageUrl} alt="" loading="lazy"/>:<div className="news-feature-fallback"><Newspaper size={22}/></div>}</div>
+                <div className="news-compact-copy"><div className="news-card-meta"><span>{n.source}</span><span>{n.publishedAt?new Date(n.publishedAt).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"Latest"}</span></div><h4>{n.title}</h4>{n.description&&<p>{n.description}</p>}<span className="news-read-link">Read story <ExternalLink size={11}/></span></div>
+              </a>)}</div>
+            </>:<div className="news-empty">No headlines available for this feed yet. Try another source or check back shortly.</div>}
+            <div className="news-bottom-line"><span>Aggregated from external crypto publishers · Headlines may be delayed.</span><a href="https://www.tradingview.com/markets/cryptocurrencies/news/" target="_blank" rel="noreferrer">Explore global coverage <ArrowUpRight size={12}/></a></div>
           </div>
-          <div className="insights-column">
-            <div className="panel tv-chart-panel"><div className="panel-head"><div><div className="eyebrow">PRO-GRADE CHARTING</div><h3>{shortName(selected)} market chart</h3></div><span className="tv-label">TRADINGVIEW</span></div><TradingViewEmbed script="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" height={440} config={{autosize:true,symbol:tvSymbol,interval:"60",timezone:"Etc/UTC",theme:"dark",style:"1",locale:"en",backgroundColor:"#101923",gridColor:"rgba(132,146,164,0.08)",hide_top_toolbar:false,hide_legend:false,allow_symbol_change:true,save_image:false,calendar:false,support_host:"https://www.tradingview.com"}}/></div>
-            <div className="panel heatmap-panel"><div className="panel-head"><div><div className="eyebrow">MARKET BREADTH</div><h3>Crypto heatmap</h3></div><span className="tv-label">TRADINGVIEW</span></div><p className="panel-desc">Compare market leaders and laggards by market capitalization and daily performance.</p><TradingViewEmbed script="https://s3.tradingview.com/external-embedding/embed-widget-crypto-coins-heatmap.js" height={390} config={{dataSource:"Crypto",blockSize:"market_cap_calc",blockColor:"change",locale:"en",symbolUrl:"",colorTheme:"dark",hasTopBar:false,isTransparent:true,showSymbolLogo:true,showCurrency:true,width:"100%",height:"390"}}/></div>
-          </div>
+          <aside className="news-market-sidebar">
+            <div className="news-side-panel">
+              <div className="news-side-heading"><Activity size={18}/><div><h3>Market Pulse</h3><p>Headline sentiment snapshot</p></div></div>
+              <div className="news-pulse-row"><span className="pulse-symbol positive">↗</span><div><b>Bullish</b><small>Positive headlines</small></div><strong>{news.length?Math.round(sentimentCounts.positive/news.length*100):0}%</strong><i><span style={{width:(news.length?sentimentCounts.positive/news.length*100:0)+"%"}}/></i></div>
+              <div className="news-pulse-row"><span className="pulse-symbol negative">↘</span><div><b>Bearish</b><small>Negative headlines</small></div><strong>{news.length?Math.round(sentimentCounts.negative/news.length*100):0}%</strong><i><span className="bearish-bar" style={{width:(news.length?sentimentCounts.negative/news.length*100:0)+"%"}}/></i></div>
+              <div className="news-pulse-row"><span className="pulse-symbol neutral">∿</span><div><b>Neutral</b><small>Unclassified / mixed tone</small></div><strong>{news.length?Math.round(sentimentCounts.neutral/news.length*100):0}%</strong><i><span className="neutral-bar" style={{width:(news.length?sentimentCounts.neutral/news.length*100:0)+"%"}}/></i></div>
+              <p className="news-method-note">Keyword-based headline classification, not a predictive sentiment model.</p>
+            </div>
+            <div className="news-side-panel">
+              <div className="news-side-heading"><TrendingUp size={18}/><div><h3>Top Movers</h3><p>Largest 24h moves in tracked assets</p></div></div>
+              <div className="news-movers-list">{[...assets].sort((a,b)=>Math.abs(b.change24h)-Math.abs(a.change24h)).slice(0,5).map(asset=><button key={asset.symbol} onClick={()=>setSelected(asset.symbol)} className="news-mover-row"><span className="news-mover-symbol">{shortName(asset.symbol).slice(0,3)}</span><b>{shortName(asset.symbol)}</b><span className="news-mover-price">{money(asset.price)}</span><strong className={asset.change24h>=0?"positive":"negative"}>{asset.change24h>=0?"+":""}{asset.change24h.toFixed(2)}%</strong></button>)}</div>
+            </div>
+            <div className="news-side-panel news-heatmap-panel">
+              <div className="news-side-heading"><Activity size={18}/><div><h3>Market Heatmap</h3><p>24h performance · tracked pairs</p></div></div>
+              <div className="news-heatmap-grid">{assets.slice(0,8).map(asset=><button key={asset.symbol} onClick={()=>setSelected(asset.symbol)} className={asset.change24h>=0?"heat-positive":"heat-negative"}><b>{shortName(asset.symbol)}</b><strong>{asset.change24h>=0?"+":""}{asset.change24h.toFixed(2)}%</strong></button>)}</div>
+            </div>
+          </aside>
         </div>
       </section>
 
