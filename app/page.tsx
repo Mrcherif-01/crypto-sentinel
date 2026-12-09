@@ -308,16 +308,39 @@ export default function Home() {
                 </a>):<div className="news-empty">No stories available from the selected feed. Try another source or refresh later.</div>}
               </div>
             </div>
-            <div className="panel tv-news-panel">
-              <div className="tv-news-heading">
-                <div><div className="eyebrow">GLOBAL MARKET COVERAGE</div><h3>TradingView news stream</h3><p>Breaking headlines and market-moving stories from across the crypto ecosystem.</p></div>
-                <div className="tv-news-actions"><span className="tv-label"><i/> LIVE NEWS FEED</span><a href="https://www.tradingview.com/markets/cryptocurrencies/news/" target="_blank" rel="noreferrer">Open full feed <ExternalLink size={12}/></a></div>
+            <div className="panel global-coverage-panel">
+              <div className="coverage-header">
+                <div className="coverage-title">
+                  <div className="eyebrow">GLOBAL MARKET COVERAGE</div>
+                  <h3>Crypto news intelligence</h3>
+                  <p>Market-moving headlines gathered from crypto publications, organized into a clean live newsroom.</p>
+                </div>
+                <div className="coverage-header-actions">
+                  <span className="coverage-live"><i/> FEED ACTIVE</span>
+                  <a href="https://www.tradingview.com/markets/cryptocurrencies/news/" target="_blank" rel="noreferrer">TradingView markets <ExternalLink size={12}/></a>
+                </div>
               </div>
-              <div className="tv-news-widget-shell">
-                <div className="tv-news-widget-top"><span><Newspaper size={13}/> CRYPTO MARKET TIMELINE</span><span>POWERED BY TRADINGVIEW</span></div>
-                <TradingViewEmbed script="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" height={560} config={{feedMode:"market",market:"crypto",isTransparent:true,displayMode:"regular",width:"100%",height:"560",colorTheme:"dark",locale:"en"}}/>
+              <div className="coverage-stats">
+                <div><span>HEADLINES IN FEED</span><b>{news.length}</b></div>
+                <div><span>NEWS SOURCES</span><b>{new Set(news.map(n=>n.source)).size}</b></div>
+                <div><span>DISPLAYING</span><b>{Math.min(visibleNews.length,6)} <small>/ {visibleNews.length}</small></b></div>
               </div>
-              <div className="tv-news-footnote"><span>Aggregated market coverage · External TradingView content</span><span>If the feed does not load, <a href="https://www.tradingview.com/markets/cryptocurrencies/news/" target="_blank" rel="noreferrer">open it directly <ExternalLink size={10}/></a>.</span></div>
+              <div className="coverage-toolbar">
+                <div><span className="coverage-section-label">LATEST STORIES</span><span className="coverage-updated">{updated?"Market data refreshed "+new Date(updated).toLocaleTimeString():"Latest available headlines"}</span></div>
+                <div className="coverage-filters">{["All",...Array.from(new Set(news.map(n=>n.source)))].slice(0,5).map(source=><button key={source} className={newsFilter===source?"active":""} onClick={()=>setNewsFilter(source)}>{source}</button>)}</div>
+              </div>
+              <div className="coverage-story-grid">
+                {visibleNews.length?visibleNews.slice(0,6).map((n,i)=><a className={"coverage-story "+(i===0?"coverage-featured":"")} key={n.link+i} href={n.link} target="_blank" rel="noreferrer">
+                  <div className="coverage-story-image">{n.imageUrl?<img src={n.imageUrl} alt="" loading="lazy"/>:<div className="coverage-image-fallback"><Newspaper size={24}/><span>MARKET BRIEF</span></div>}<span className="coverage-index">{String(i+1).padStart(2,"0")}</span></div>
+                  <div className="coverage-story-content">
+                    <div className="coverage-story-meta"><span>{n.source}</span><span>{n.publishedAt?new Date(n.publishedAt).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"Latest"}</span></div>
+                    <h4>{n.title}</h4>
+                    {n.description&&<p>{n.description}</p>}
+                    <div className="coverage-story-link">Read story <ExternalLink size={11}/></div>
+                  </div>
+                </a>):<div className="news-empty">No headlines available for this source. Select another publisher or refresh the news feed.</div>}
+              </div>
+              <div className="coverage-footer"><span>Aggregated from external crypto news publishers · Headlines may be delayed.</span><a href="https://www.tradingview.com/markets/cryptocurrencies/news/" target="_blank" rel="noreferrer">Explore global coverage on TradingView <ArrowUpRight size={12}/></a></div>
             </div>
           </div>
           <div className="insights-column">
