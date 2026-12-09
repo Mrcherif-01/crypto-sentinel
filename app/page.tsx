@@ -86,7 +86,8 @@ export default function Home() {
   const [alertPrice,setAlertPrice] = useState("");
   const [alertEvents,setAlertEvents] = useState<string[]>([]);
   const [scenarioMove,setScenarioMove] = useState(10);
-  const [brief,setBrief] = useState<BriefReport|null>(null);\n  const [briefTab,setBriefTab] = useState<"overview"|"signals"|"portfolio"|"scenarios">("overview");
+  const [brief,setBrief] = useState<BriefReport|null>(null);
+  const [briefTab,setBriefTab] = useState<"overview"|"signals"|"portfolio"|"scenarios">("overview");
   const [briefBusy,setBriefBusy] = useState(false);
   const [briefError,setBriefError] = useState("");
 
@@ -168,7 +169,7 @@ export default function Home() {
   const gainers = assets.filter(a=>a.change24h>0).length;
   const marketEvents = useMemo(()=>news.slice(0,12).map(n=>{
     const text=(n.title+" "+n.description).toLowerCase();
-    const matched=assets.filter(a=>text.includes(shortName(a.symbol).toLowerCase()));
+    const matched=assets.filter(a=>new RegExp("\\b"+shortName(a.symbol)+"\\b","i").test(text));
     const riskWords=["hack","exploit","lawsuit","ban","liquidation","outage","breach","fraud","investigation"];
     const positiveWords=["approval","partnership","launch","adoption","inflow","upgrade"];
     const severity=riskWords.some(w=>text.includes(w))?"High":positiveWords.some(w=>text.includes(w))?"Watch":"Info";
