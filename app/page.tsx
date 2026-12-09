@@ -90,6 +90,7 @@ export default function Home() {
   const [briefTab,setBriefTab] = useState<"overview"|"signals"|"portfolio"|"scenarios">("overview");
   const [briefBusy,setBriefBusy] = useState(false);
   const [briefError,setBriefError] = useState("");
+  const [activeSection,setActiveSection] = useState("overview");
 
 
   const refresh = useCallback(async () => {
@@ -104,6 +105,18 @@ export default function Home() {
   },[]);
 
   useEffect(() => { refresh(); const id=setInterval(refresh,20000); return ()=>clearInterval(id); },[refresh]);
+  useEffect(() => {
+    const ids = ["overview","markets","intelligence","news","technical","sentiment","portfolio","alerts"];
+    const sections = ids.map(id => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    if (!sections.length) return;
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => b.intersectionRatio-a.intersectionRatio)[0];
+      if (visible) setActiveSection(visible.target.id);
+    }, { rootMargin: "-18% 0px -62% 0px", threshold: [0,0.1,0.25,0.5] });
+    sections.forEach(section => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     let active=true; setCandles([]);
     fetch("/api/klines?symbol="+encodeURIComponent(selected),{cache:"no-store"})
@@ -244,14 +257,14 @@ export default function Home() {
     <aside className="sidebar">
       <a className="brand" href="#"><span className="brand-mark"><ShieldCheck size={22}/></span><span>CRYPTO<span className="brand-accent">SENTINEL</span><small>MARKET INTELLIGENCE</small></span></a>
       <div className="nav-label">WORKSPACE</div>
-      <a className="nav-item active" href="#overview"><Activity size={17}/> Overview</a>
-      <a className="nav-item" href="#markets"><TrendingUp size={17}/> Markets</a>
-      <a className="nav-item" href="#intelligence"><BrainCircuit size={17}/> AI Intelligence</a>
-      <a className="nav-item" href="#news"><Newspaper size={17}/> News & Insights</a>
-      <a className="nav-item" href="#technical"><TrendingUp size={17}/> Technical analysis</a>
-      <a className="nav-item" href="#sentiment"><Newspaper size={17}/> Sentiment</a>
-      <a className="nav-item" href="#portfolio"><ShieldCheck size={17}/> Portfolio & risk</a>
-      <a className="nav-item" href="#alerts"><Activity size={17}/> Alerts</a>
+             <a className={"nav-item "+(activeSection==="overview"?"active":"")} href="#overview" onClick={()=>setActiveSection("overview")}><Activity size={17}/> Overview</a>
+       <a className={"nav-item "+(activeSection==="markets"?"active":"")} href="#markets" onClick={()=>setActiveSection("markets")}><TrendingUp size={17}/> Markets</a>
+       <a className={"nav-item "+(activeSection==="intelligence"?"active":"")} href="#intelligence" onClick={()=>setActiveSection("intelligence")}><BrainCircuit size={17}/> AI Intelligence</a>
+       <a className={"nav-item "+(activeSection==="news"?"active":"")} href="#news" onClick={()=>setActiveSection("news")}><Newspaper size={17}/> News & Insights</a>
+       <a className={"nav-item "+(activeSection==="technical"?"active":"")} href="#technical" onClick={()=>setActiveSection("technical")}><TrendingUp size={17}/> Technical analysis</a>
+       <a className={"nav-item "+(activeSection==="sentiment"?"active":"")} href="#sentiment" onClick={()=>setActiveSection("sentiment")}><Newspaper size={17}/> Sentiment</a>
+       <a className={"nav-item "+(activeSection==="portfolio"?"active":"")} href="#portfolio" onClick={()=>setActiveSection("portfolio")}><ShieldCheck size={17}/> Portfolio & risk</a>
+       <a className={"nav-item "+(activeSection==="alerts"?"active":"")} href="#alerts" onClick={()=>setActiveSection("alerts")}><Activity size={17}/> Alerts</a>
     </aside>
     <section className="main">
       <header className="topbar"><div><div className="eyebrow">LIVE — MARKET OVERVIEW</div><h1>Market overview</h1></div><div className="top-actions"><span className="live-pill"><i/> LIVE DATA</span><button className="icon-button" onClick={refresh} aria-label="Refresh"><RefreshCw size={17}/></button>{session?<button className="account-button" onClick={()=>setAuthOpen(true)}><UserRound size={15}/>{session.user.email?.split("@")[0]||"Account"}</button>:<button className="account-button" onClick={()=>{setAuthOpen(true);setAuthMessage("");}}><UserRound size={15}/> Sign in</button>}</div></header>
