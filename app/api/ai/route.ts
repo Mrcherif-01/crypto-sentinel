@@ -1,5 +1,3 @@
-"use client";
-
 import { NextResponse } from "next/server";
 import { getAIClient, getAIModel } from "@/lib/ai";
 import { retrieveKnowledge } from "@/lib/knowledge";
