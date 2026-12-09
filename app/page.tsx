@@ -170,7 +170,6 @@ export default function Home() {
       <a className="nav-item" href="#sentiment"><Newspaper size={17}/> Sentiment</a>
       <a className="nav-item" href="#portfolio"><ShieldCheck size={17}/> Portfolio & risk</a>
       <a className="nav-item" href="#alerts"><Activity size={17}/> Alerts</a>
-      <div className="sidebar-bottom"><div className="live-dot"/> SYSTEM OPERATIONAL <small>Market data · Binance / TradingView</small></div>
     </aside>
     <section className="main">
       <header className="topbar"><div><div className="eyebrow">LIVE — MARKET OVERVIEW</div><h1>Market overview</h1></div><div className="top-actions"><span className="live-pill"><i/> LIVE DATA</span><button className="icon-button" onClick={refresh} aria-label="Refresh"><RefreshCw size={17}/></button><span className="avatar">CS</span></div></header>
