@@ -48,6 +48,7 @@ export default function Home() {
   const [query,setQuery] = useState("");
   const [question,setQuestion] = useState("Give me a concise market overview and identify the main risks.");
   const [answer,setAnswer] = useState("");
+  const [agentNames,setAgentNames] = useState<string[]>([]);
   const [thinking,setThinking] = useState(false);
   const [error,setError] = useState("");
   const [newsFilter,setNewsFilter] = useState("All");
@@ -139,7 +140,7 @@ export default function Home() {
     setThinking(true); setAnswer("");
     try {
       const r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,assets,news:news.slice(0,6)})});
-      const d=await r.json(); if(!r.ok) throw new Error(d.error||"AI analysis failed"); setAnswer(d.answer);
+      const d=await r.json(); if(!r.ok) throw new Error(d.error||"AI analysis failed"); setAnswer(d.answer); setAgentNames(d.agents ?? []);
     } catch(e) {setAnswer(e instanceof Error?e.message:"AI analysis unavailable. Check GROQ_API_KEY in Vercel.");}
     finally {setThinking(false);}
   }
@@ -228,7 +229,7 @@ export default function Home() {
       </section>
 
       <section className="content-grid lower-grid" id="intelligence">
-        <div className="panel ai-panel"><div className="panel-head"><div><div className="eyebrow">AI MARKET ANALYSIS</div><h3><Sparkles size={18}/> Sentinel AI</h3></div><span className="ai-tag">GROQ POWERED</span></div><p className="panel-desc">Ask for an evidence-aware market briefing using live tracked prices and recent headlines when available.</p><textarea value={question} onChange={e=>setQuestion(e.target.value)} rows={3} placeholder="Ask about market conditions, risk or scenarios…"/><button className="primary-button" onClick={analyze} disabled={thinking||!question.trim()}>{thinking?<><RefreshCw className="spin" size={16}/> Analyzing…</>:<><BrainCircuit size={16}/> Analyze market</>}</button>{answer&&<div className="ai-answer"><b>ANALYSIS</b><p>{answer}</p></div>}</div>
+        <div className="panel ai-panel"><div className="panel-head"><div><div className="eyebrow">AI MARKET ANALYSIS</div><h3><Sparkles size={18}/> Sentinel AI</h3></div><span className="ai-tag">GROQ POWERED</span></div><p className="panel-desc">Ask for an evidence-aware market briefing using live tracked prices and recent headlines when available.</p><textarea value={question} onChange={e=>setQuestion(e.target.value)} rows={3} placeholder="Ask about market conditions, risk or scenarios…"/><button className="primary-button" onClick={analyze} disabled={thinking||!question.trim()}>{thinking?<><RefreshCw className="spin" size={16}/> Analyzing…</>:<><BrainCircuit size={16}/> Analyze market</>}</button>{answer&&<div className="ai-answer"><b>COORDINATED MULTI-AGENT ANALYSIS</b><div className="agent-chips">{agentNames.map(name=><span key={name}>{name}</span>)}</div><p>{answer}</p></div>}</div>
         <div className="panel"><div className="panel-head"><div><div className="eyebrow">SENTINEL INTELLIGENCE</div><h3><Activity size={18}/> Market pulse</h3></div><span className="tiny-live">● LIVE</span></div><div className="pulse-grid"><div><span>Tracked markets</span><b>{assets.length||"—"}</b></div><div><span>Gainers</span><b className="positive">{assets.length?gainers:"—"}</b></div><div><span>Losers</span><b className="negative">{assets.length?assets.length-gainers:"—"}</b></div><div><span>24h volume</span><b>{assets.length?"$"+compact(totalVolume):"—"}</b></div></div><p className="pulse-note">Snapshot based on the Binance Spot pairs monitored above. Market conditions can change quickly.</p></div>
       </section>
       <footer><span>CRYPTO SENTINEL © {new Date().getFullYear()}</span><span>Market data: Binance Spot · Charts and widgets: TradingView</span><span>{updated?"Updated "+new Date(updated).toLocaleTimeString():"Connecting to market feed…"}</span></footer>
