@@ -14,12 +14,20 @@ function TradingViewEmbed({script,config,height=420}:{script:string;config:Recor
   const host = useRef<HTMLDivElement>(null);
   const configText = JSON.stringify(config);
   useEffect(() => {
-    if (!host.current) return;
-    host.current.innerHTML = "";
-    const container = document.createElement("div");
-    container.className = "tradingview-widget-container__widget";
-    container.style.width = "100%";
-    container.style.height = "100%";
+    const target = host.current;
+    if (!target) return;
+    target.innerHTML = "";
+    // TradingView's embed loader expects the standard outer container,
+    // not only the inner widget placeholder.
+    const wrapper = document.createElement("div");
+    wrapper.className = "tradingview-widget-container";
+    wrapper.style.width = "100%";
+    wrapper.style.height = "100%";
+    wrapper.style.overflow = "hidden";
+    const widget = document.createElement("div");
+    widget.className = "tradingview-widget-container__widget";
+    widget.style.width = "100%";
+    widget.style.height = "calc(100% - 28px)";
     const credit = document.createElement("div");
     credit.className = "tv-credit";
     const link = document.createElement("a");
@@ -29,13 +37,15 @@ function TradingViewEmbed({script,config,height=420}:{script:string;config:Recor
     link.textContent = "Powered by TradingView";
     credit.appendChild(link);
     const scriptEl = document.createElement("script");
+    scriptEl.type = "text/javascript";
     scriptEl.src = script;
     scriptEl.async = true;
-    scriptEl.textContent = configText;
-    host.current.append(container, credit, scriptEl);
-    return () => { if (host.current) host.current.innerHTML = ""; };
+    scriptEl.text = configText;
+    wrapper.append(widget, credit, scriptEl);
+    target.appendChild(wrapper);
+    return () => { target.innerHTML = ""; };
   }, [script, configText]);
-  return <div className="tv-embed" style={{height}} ref={host} />;
+  return <div className="tv-embed" style={{height,width:"100%",minWidth:0}} ref={host} />;
 }
 
 export default function Home() {
