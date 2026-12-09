@@ -308,7 +308,17 @@ export default function Home() {
                 </a>):<div className="news-empty">No stories available from the selected feed. Try another source or refresh later.</div>}
               </div>
             </div>
-            <div className="panel tv-news-panel"><div className="panel-head"><div><div className="eyebrow">GLOBAL MARKET COVERAGE</div><h3>TradingView news stream</h3></div><span className="tv-label">TRADINGVIEW</span></div><TradingViewEmbed script="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" height={510} config={{feedMode:"market",market:"crypto",isTransparent:true,displayMode:"regular",width:"100%",height:"510",colorTheme:"dark",locale:"en"}}/></div>
+            <div className="panel tv-news-panel">
+              <div className="tv-news-heading">
+                <div><div className="eyebrow">GLOBAL MARKET COVERAGE</div><h3>TradingView news stream</h3><p>Breaking headlines and market-moving stories from across the crypto ecosystem.</p></div>
+                <div className="tv-news-actions"><span className="tv-label"><i/> LIVE NEWS FEED</span><a href="https://www.tradingview.com/markets/cryptocurrencies/news/" target="_blank" rel="noreferrer">Open full feed <ExternalLink size={12}/></a></div>
+              </div>
+              <div className="tv-news-widget-shell">
+                <div className="tv-news-widget-top"><span><Newspaper size={13}/> CRYPTO MARKET TIMELINE</span><span>POWERED BY TRADINGVIEW</span></div>
+                <TradingViewEmbed script="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" height={560} config={{feedMode:"market",market:"crypto",isTransparent:true,displayMode:"regular",width:"100%",height:"560",colorTheme:"dark",locale:"en"}}/>
+              </div>
+              <div className="tv-news-footnote"><span>Aggregated market coverage · External TradingView content</span><span>If the feed does not load, <a href="https://www.tradingview.com/markets/cryptocurrencies/news/" target="_blank" rel="noreferrer">open it directly <ExternalLink size={10}/></a>.</span></div>
+            </div>
           </div>
           <div className="insights-column">
             <div className="panel tv-chart-panel"><div className="panel-head"><div><div className="eyebrow">PRO-GRADE CHARTING</div><h3>{shortName(selected)} market chart</h3></div><span className="tv-label">TRADINGVIEW</span></div><TradingViewEmbed script="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" height={440} config={{autosize:true,symbol:tvSymbol,interval:"60",timezone:"Etc/UTC",theme:"dark",style:"1",locale:"en",backgroundColor:"#101923",gridColor:"rgba(132,146,164,0.08)",hide_top_toolbar:false,hide_legend:false,allow_symbol_change:true,save_image:false,calendar:false,support_host:"https://www.tradingview.com"}}/></div>
