@@ -51,6 +51,16 @@ export default function Home() {
   const [thinking,setThinking] = useState(false);
   const [error,setError] = useState("");
   const [newsFilter,setNewsFilter] = useState("All");
+  const [portfolio,setPortfolio] = useState<{symbol:string;quantity:number;avgPrice:number}[]>([]);
+  const [portfolioSymbol,setPortfolioSymbol] = useState("BTCUSDT");
+  const [portfolioQty,setPortfolioQty] = useState("0.01");
+  const [portfolioCost,setPortfolioCost] = useState("");
+  const [alerts,setAlerts] = useState<{id:string;symbol:string;direction:"above"|"below";price:number;active:boolean;triggered:boolean}[]>([]);
+  const [alertSymbol,setAlertSymbol] = useState("BTCUSDT");
+  const [alertDirection,setAlertDirection] = useState<"above"|"below">("above");
+  const [alertPrice,setAlertPrice] = useState("");
+  const [alertEvents,setAlertEvents] = useState<string[]>([]);
+
 
   const refresh = useCallback(async () => {
     try {
@@ -72,6 +82,28 @@ export default function Home() {
       .catch(()=>{if(active)setCandles([]);});
     return ()=>{active=false;};
   },[selected]);
+
+  useEffect(() => {
+    try {
+      const savedPortfolio=localStorage.getItem("cs-portfolio-v1");
+      const savedAlerts=localStorage.getItem("cs-alerts-v1");
+      if(savedPortfolio)setPortfolio(JSON.parse(savedPortfolio));
+      if(savedAlerts)setAlerts(JSON.parse(savedAlerts));
+    } catch {}
+  },[]);
+  useEffect(()=>{localStorage.setItem("cs-portfolio-v1",JSON.stringify(portfolio));},[portfolio]);
+  useEffect(()=>{localStorage.setItem("cs-alerts-v1",JSON.stringify(alerts));},[alerts]);
+  useEffect(()=>{
+    if(!assets.length)return;
+    setAlerts(current=>current.map(alert=>{
+      if(!alert.active||alert.triggered)return alert;
+      const price=assets.find(asset=>asset.symbol===alert.symbol)?.price;
+      if(!price)return alert;
+      const hit=alert.direction==="above"?price>=alert.price:price<=alert.price;
+      if(hit){setAlertEvents(events=>[`${alert.symbol} crossed ${money(alert.price)}`,...events].slice(0,8));return {...alert,triggered:true,active:false};}
+      return alert;
+    }));
+  },[assets]);
   useEffect(() => {
     fetch("/api/news").then(r=>r.ok?r.json():null).then(d=>setNews(d?.items??[])).catch(()=>setNews([]));
   },[]);
@@ -81,7 +113,27 @@ export default function Home() {
   const visibleNews = useMemo(()=>newsFilter==="All"?news:news.filter(n=>n.source===newsFilter),[news,newsFilter]);
   const totalVolume = assets.reduce((s,a)=>s+a.quoteVolume,0);
   const gainers = assets.filter(a=>a.change24h>0).length;
+
+  const closes=candles.map(c=>c.price);
+  const ema=(values:number[],period:number)=>{if(values.length<period)return null;const k=2/(period+1);return values.slice(1).reduce((prev,value)=>value*k+prev*(1-k),values[0]);};
+  const rsi=(values:number[])=>{if(values.length<15)return null;let gains=0,losses=0;for(let i=values.length-14;i<values.length;i++){const d=values[i]-values[i-1];if(d>0)gains+=d;else losses-=d;}if(losses===0)return 100;const rs=(gains/14)/(losses/14);return 100-100/(1+rs);};
+  const currentRsi=rsi(closes),ema12=ema(closes,12),ema26=ema(closes,26);
+  const macd=ema12!==null&&ema26!==null?ema12-ema26:null;
+  const sma20=closes.length>=20?closes.slice(-20).reduce((a,b)=>a+b,0)/20:null;
+  const std20=sma20!==null?Math.sqrt(closes.slice(-20).reduce((s,v)=>s+(v-sma20)**2,0)/20):null;
+  const bollinger=sma20!==null&&std20!==null?{upper:sma20+2*std20,middle:sma20,lower:sma20-2*std20}:null;
+  const sentiment=(headline:string)=>{const pos=["surge","rally","gain","growth","approval","adoption","bullish","record","launch","partnership","inflow"];const neg=["crash","drop","fall","hack","lawsuit","ban","fraud","bearish","outflow","risk","warning","liquidation"];const t=headline.toLowerCase();const score=pos.filter(w=>t.includes(w)).length-neg.filter(w=>t.includes(w)).length;return score>0?"Positive":score<0?"Negative":"Neutral";};
+  const sentimentCounts={positive:news.filter(n=>sentiment(n.title)==="Positive").length,negative:news.filter(n=>sentiment(n.title)==="Negative").length,neutral:news.filter(n=>sentiment(n.title)==="Neutral").length};
+  const portfolioValue=portfolio.reduce((s,h)=>s+(assets.find(a=>a.symbol===h.symbol)?.price??h.avgPrice)*h.quantity,0);
+  const portfolioCostValue=portfolio.reduce((s,h)=>s+h.avgPrice*h.quantity,0);
+  const portfolioPnl=portfolioValue-portfolioCostValue;
+  const portfolioExposure=portfolio.map(h=>{const value=(assets.find(a=>a.symbol===h.symbol)?.price??h.avgPrice)*h.quantity;return {...h,value,weight:portfolioValue?value/portfolioValue*100:0};});
+  const concentration=portfolioExposure.reduce((m,h)=>Math.max(m,h.weight),0);
+  const portfolioRisk=portfolio.length?Math.min(100,Math.round(concentration*.65+Math.min(35,Math.abs(portfolioPnl/(portfolioCostValue||1))*100))):0;
   const tvSymbol = "BINANCE:"+selected;
+  function addHolding(){const quantity=Number(portfolioQty),price=Number(portfolioCost||assets.find(a=>a.symbol===portfolioSymbol)?.price);if(quantity<=0||price<=0||!Number.isFinite(quantity)||!Number.isFinite(price))return;setPortfolio(old=>[...old.filter(h=>h.symbol!==portfolioSymbol),{symbol:portfolioSymbol,quantity,avgPrice:price}]);setPortfolioQty("0.01");setPortfolioCost("");}
+  function addAlert(){const price=Number(alertPrice);if(price<=0||!Number.isFinite(price))return;setAlerts(old=>[{id:crypto.randomUUID(),symbol:alertSymbol,direction:alertDirection,price,active:true,triggered:false},...old]);setAlertPrice("");}
+
 
   async function analyze() {
     setThinking(true); setAnswer("");
@@ -100,6 +152,10 @@ export default function Home() {
       <a className="nav-item" href="#markets"><TrendingUp size={17}/> Markets</a>
       <a className="nav-item" href="#intelligence"><BrainCircuit size={17}/> AI Intelligence</a>
       <a className="nav-item" href="#news"><Newspaper size={17}/> News & Insights</a>
+      <a className="nav-item" href="#technical"><TrendingUp size={17}/> Technical analysis</a>
+      <a className="nav-item" href="#sentiment"><Newspaper size={17}/> Sentiment</a>
+      <a className="nav-item" href="#portfolio"><ShieldCheck size={17}/> Portfolio & risk</a>
+      <a className="nav-item" href="#alerts"><Activity size={17}/> Alerts</a>
       <div className="sidebar-bottom"><div className="live-dot"/> SYSTEM OPERATIONAL <small>Market data · Binance / TradingView</small></div>
     </aside>
     <section className="main">
@@ -121,6 +177,33 @@ export default function Home() {
         <div className="panel"><div className="panel-head"><div><div className="eyebrow">MARKET SNAPSHOT</div><h3>Asset watchlist</h3></div><span className="tiny-live">● LIVE</span></div><div className="searchbox"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find an asset..."/></div><div className="asset-list">{filtered.map(a=><button className={"asset-row "+(selected===a.symbol?"chosen":"")} key={a.symbol} onClick={()=>setSelected(a.symbol)}><span className={"coin-icon "+shortName(a.symbol).toLowerCase()}>{shortName(a.symbol).slice(0,1)}</span><span className="asset-name"><b>{shortName(a.symbol)}</b><small>{a.symbol}</small></span><span className="asset-price"><b>{money(a.price)}</b><small className={a.change24h>=0?"positive":"negative"}>{a.change24h>=0?"+":""}{a.change24h.toFixed(2)}%</small></span></button>)}</div>{!assets.length&&!loading&&<p className="muted">Waiting for market data provider…</p>}</div>
       </section>
 
+
+      <section className="module-section" id="technical">
+        <div className="section-heading"><div><div className="eyebrow">ROLE 02 · TECHNICAL ANALYSIS</div><h2>Technical signal desk</h2><p>Indicators calculated from the selected asset's hourly candles.</p></div><span className="tv-label">{candles.length} CANDLES</span></div>
+        <div className="indicator-grid">
+          <div className="panel indicator-card"><span>RSI (14)</span><b>{currentRsi===null?"—":currentRsi.toFixed(1)}</b><small>{currentRsi===null?"Insufficient history":currentRsi>70?"Potentially overbought":currentRsi<30?"Potentially oversold":"Mid-range momentum"}</small></div>
+          <div className="panel indicator-card"><span>MACD (12, 26)</span><b>{macd===null?"—":money(macd)}</b><small>{macd===null?"Insufficient history":macd>=0?"12 EMA above 26 EMA":"12 EMA below 26 EMA"}</small></div>
+          <div className="panel indicator-card"><span>EMA 12</span><b>{ema12===null?"—":money(ema12)}</b><small>Short-term exponential average</small></div>
+          <div className="panel indicator-card"><span>BOLLINGER (20, 2)</span><b>{bollinger?money(bollinger.middle):"—"}</b><small>{bollinger?"Upper "+money(bollinger.upper)+" · Lower "+money(bollinger.lower):"Need 20 candles"}</small></div>
+        </div>
+        <div className="panel technical-chart"><div className="panel-head"><h3>{shortName(selected)} technical history</h3><span className="tiny-live">BINANCE · 1H</span></div><div className="chart-wrap">{candles.length?<ResponsiveContainer width="100%" height="100%"><AreaChart data={candles}><CartesianGrid stroke="#202b37" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="time" tick={{fill:"#718094",fontSize:10}} axisLine={false} tickLine={false}/><YAxis domain={["auto","auto"]} orientation="right" tick={{fill:"#718094",fontSize:10}} axisLine={false} tickLine={false}/><Tooltip contentStyle={{background:"#101923",border:"1px solid #293747"}} formatter={(v:any)=>money(Number(v))}/><Area type="monotone" dataKey="price" stroke="#62e6b5" fill="#62e6b522" dot={false}/></AreaChart></ResponsiveContainer>:<div className="chart-empty">Waiting for candle history…</div>}</div><p className="pulse-note">Indicators are descriptive, not standalone buy or sell recommendations.</p></div>
+      </section>
+      <section className="module-section" id="sentiment">
+        <div className="section-heading"><div><div className="eyebrow">ROLE 03 · NEWS & SENTIMENT INTELLIGENCE</div><h2>News sentiment monitor</h2><p>Headline keyword classification from RSS. This first version is heuristic, not a trained sentiment model.</p></div></div>
+        <div className="sentiment-grid"><div className="panel sentiment-stat"><span>POSITIVE</span><b className="positive">{sentimentCounts.positive}</b></div><div className="panel sentiment-stat"><span>NEUTRAL</span><b>{sentimentCounts.neutral}</b></div><div className="panel sentiment-stat"><span>NEGATIVE</span><b className="negative">{sentimentCounts.negative}</b></div></div>
+        <div className="panel"><div className="panel-head"><h3>Headline classification</h3><span className="news-count">{news.length} stories</span></div><div className="sentiment-list">{news.slice(0,8).map((n,i)=><div className="sentiment-row" key={n.link+i}><span className={"sentiment-tag "+sentiment(n.title).toLowerCase()}>{sentiment(n.title)}</span><span>{n.title}</span><small>{n.source}</small></div>)}{!news.length&&<p className="muted">No RSS headlines available.</p>}</div></div>
+      </section>
+      <section className="module-section" id="portfolio">
+        <div className="section-heading"><div><div className="eyebrow">ROLE 05 · PORTFOLIO & RISK</div><h2>Portfolio risk workspace</h2><p>Holdings, estimated value, unrealized P&L and concentration. Saved locally in this browser.</p></div></div>
+        <div className="panel portfolio-form"><div className="portfolio-inputs"><label>Asset<select value={portfolioSymbol} onChange={e=>setPortfolioSymbol(e.target.value)}>{["BTCUSDT","ETHUSDT","SOLUSDT","BNBUSDT","XRPUSDT","ADAUSDT"].map(s=><option key={s} value={s}>{shortName(s)}</option>)}</select></label><label>Quantity<input type="number" min="0" step="any" value={portfolioQty} onChange={e=>setPortfolioQty(e.target.value)}/></label><label>Average entry price (USD)<input type="number" min="0" step="any" placeholder="Defaults to live price" value={portfolioCost} onChange={e=>setPortfolioCost(e.target.value)}/></label><button className="primary-button" onClick={addHolding}>Add / update holding</button></div></div>
+        <div className="portfolio-metrics"><div className="panel"><span>PORTFOLIO VALUE</span><b>{money(portfolioValue)}</b></div><div className="panel"><span>UNREALIZED P&L</span><b className={portfolioPnl>=0?"positive":"negative"}>{money(portfolioPnl)}</b></div><div className="panel"><span>TOP ASSET WEIGHT</span><b>{concentration.toFixed(1)}%</b></div><div className="panel"><span>CONCENTRATION INDICATOR</span><b>{portfolio.length?(portfolioRisk>=65?"High":portfolioRisk>=35?"Moderate":"Lower"):"—"}</b></div></div>
+        <div className="panel holdings-panel"><div className="panel-head"><h3>Holdings</h3><span className="news-count">{portfolio.length} assets</span></div>{portfolioExposure.length?portfolioExposure.map(h=><div className="holding-row" key={h.symbol}><b>{shortName(h.symbol)}</b><span>{h.quantity}</span><span>{money(h.value)}</span><span>{h.weight.toFixed(1)}%</span><button onClick={()=>setPortfolio(old=>old.filter(x=>x.symbol!==h.symbol))}>Remove</button></div>):<p className="muted">Add your first holding to calculate portfolio metrics.</p>}</div>
+      </section>
+      <section className="module-section" id="alerts">
+        <div className="section-heading"><div><div className="eyebrow">ROLE 06 · SMART ALERTS</div><h2>Intelligent alert center</h2><p>Price conditions are checked on each market refresh while the dashboard is open. Alerts persist in this browser.</p></div></div>
+        <div className="panel alert-builder"><label>Asset<select value={alertSymbol} onChange={e=>setAlertSymbol(e.target.value)}>{["BTCUSDT","ETHUSDT","SOLUSDT","BNBUSDT","XRPUSDT","ADAUSDT"].map(s=><option key={s} value={s}>{shortName(s)}</option>)}</select></label><label>Condition<select value={alertDirection} onChange={e=>setAlertDirection(e.target.value as "above"|"below")}><option value="above">Price rises above</option><option value="below">Price falls below</option></select></label><label>Target price (USD)<input type="number" min="0" step="any" value={alertPrice} onChange={e=>setAlertPrice(e.target.value)} placeholder="Target price"/></label><button className="primary-button" onClick={addAlert}>Create alert</button></div>
+        <div className="panel"><div className="panel-head"><h3>Configured alerts</h3><span className="news-count">{alerts.length} total</span></div>{alerts.length?alerts.map(a=><div className="alert-row" key={a.id}><span className={"sentiment-tag "+(a.triggered?"positive":"neutral")}>{a.triggered?"Triggered":a.active?"Active":"Paused"}</span><b>{shortName(a.symbol)}</b><span>{a.direction==="above"?"Above":"Below"} {money(a.price)}</span><button onClick={()=>setAlerts(old=>old.filter(x=>x.id!==a.id))}>Delete</button></div>):<p className="muted">No alerts configured yet.</p>}{alertEvents.length>0&&<div className="alert-events"><b>Recent triggers</b>{alertEvents.map((e,i)=><p key={i}>{e}</p>)}</div>}</div>
+      </section>
       <section className="news-workspace" id="news">
         <div className="section-heading"><div><div className="eyebrow">NEWSROOM & MARKET CONTEXT</div><h2>News & market intelligence</h2><p>Editorial headlines, market breadth and visual context in one workspace.</p></div><span className="live-pill"><i/> LIVE FEEDS</span></div>
         <div className="news-layout">
