@@ -176,7 +176,7 @@ export default function Home() {
   }).filter(n=>n.severity!=="Info"||n.matched.length>0).slice(0,6),[news,assets]);
   const anomalies=useMemo(()=>assets.filter(a=>Math.abs(a.change24h)>=3).sort((a,b)=>Math.abs(b.change24h)-Math.abs(a.change24h)),[assets]);
   async function generateBrief(){
-    setBriefBusy(true);setBriefError("");setBrief("");
+    setBriefBusy(true);setBriefError("");setBrief(null);
     try{const r=await fetch("/api/brief",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({assets,news:news.slice(0,10),portfolio:portfolioExposure.map(h=>({symbol:h.symbol,weight:h.weight,value:h.value,avgPrice:h.avgPrice,quantity:h.quantity}))})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Briefing unavailable");setBrief(d.brief);setBriefTab("overview");}
     catch(e){setBriefError(e instanceof Error?e.message:"Unable to generate briefing.");}
     finally{setBriefBusy(false);}
