@@ -40,19 +40,20 @@ export default function PortfolioPage() {
 
   useEffect(() => {
     if(!supabase) { loadGuest(); return; }
+    const client = supabase;
     let cancelled = false;
-    supabase.auth.getSession().then(async ({data}) => {
+    client.auth.getSession().then(async ({data}) => {
       if(cancelled) return;
       setSession(data.session);
       if(data.session?.user?.id) {
-        const {data:workspace,error} = await supabase.from("user_workspace").select("portfolio").eq("user_id",data.session.user.id).maybeSingle();
+        const {data:workspace,error} = await client.from("user_workspace").select("portfolio").eq("user_id",data.session.user.id).maybeSingle();
         if(cancelled) return;
         if(error) setError("Could not load your cloud portfolio. Check the Supabase workspace table and RLS policies.");
         else setHoldings(Array.isArray(workspace?.portfolio) ? workspace.portfolio : []);
       } else loadGuest();
       setReady(true);
     });
-    const {data:{subscription}} = supabase.auth.onAuthStateChange(async (_event,next) => {
+    const {data:{subscription}} = client.auth.onAuthStateChange(async (_event,next) => {
       setSession(next); setReady(false);
       if(next?.user?.id) {
         const {data,error} = await supabase.from("user_workspace").select("portfolio").eq("user_id",next.user.id).maybeSingle();
