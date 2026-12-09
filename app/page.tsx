@@ -174,8 +174,6 @@ export default function Home() {
     return {...n,matched:matched.map(a=>a.symbol),severity};
   }).filter(n=>n.severity!=="Info"||n.matched.length>0).slice(0,6),[news,assets]);
   const anomalies=useMemo(()=>assets.filter(a=>Math.abs(a.change24h)>=3).sort((a,b)=>Math.abs(b.change24h)-Math.abs(a.change24h)),[assets]);
-  const portfolioImpact=portfolioExposure.map(h=>{const a=assets.find(x=>x.symbol===h.symbol);return {...h,change:a?.change24h??0,impact:(a?.change24h??0)/100*h.value};});
-  const scenarioImpact=portfolioValue*scenarioMove/100;
   async function generateBrief(){
     setBriefBusy(true);setBriefError("");setBrief("");
     try{const r=await fetch("/api/brief",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({assets,news:news.slice(0,10),portfolio:portfolioExposure.map(h=>({symbol:h.symbol,weight:h.weight,value:h.value,avgPrice:h.avgPrice,quantity:h.quantity}))})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Briefing unavailable");setBrief(d.brief);}
@@ -198,6 +196,8 @@ export default function Home() {
   const portfolioCostValue=portfolio.reduce((s,h)=>s+h.avgPrice*h.quantity,0);
   const portfolioPnl=portfolioValue-portfolioCostValue;
   const portfolioExposure=portfolio.map(h=>{const value=(assets.find(a=>a.symbol===h.symbol)?.price??h.avgPrice)*h.quantity;return {...h,value,weight:portfolioValue?value/portfolioValue*100:0};});
+  const portfolioImpact=portfolioExposure.map(h=>{const a=assets.find(x=>x.symbol===h.symbol);return {...h,change:a?.change24h??0,impact:(a?.change24h??0)/100*h.value};});
+  const scenarioImpact=portfolioValue*scenarioMove/100;
   const concentration=portfolioExposure.reduce((m,h)=>Math.max(m,h.weight),0);
   const portfolioRisk=portfolio.length?Math.min(100,Math.round(concentration*.65+Math.min(35,Math.abs(portfolioPnl/(portfolioCostValue||1))*100))):0;
   const tvSymbol = "BINANCE:"+selected;
