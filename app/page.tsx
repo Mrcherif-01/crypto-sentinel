@@ -106,15 +106,21 @@ export default function Home() {
 
   useEffect(() => { refresh(); const id=setInterval(refresh,20000); return ()=>clearInterval(id); },[refresh]);
   useEffect(() => {
-    const ids = ["overview","markets","intelligence","news","technical","sentiment","portfolio","alerts"];
-    const sections = ids.map(id => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    if (!sections.length) return;
-    const observer = new IntersectionObserver(entries => {
-      const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => b.intersectionRatio-a.intersectionRatio)[0];
-      if (visible) setActiveSection(visible.target.id);
-    }, { rootMargin: "-18% 0px -62% 0px", threshold: [0,0.1,0.25,0.5] });
-    sections.forEach(section => observer.observe(section));
-    return () => observer.disconnect();
+    const ids = ["overview","event-intelligence","markets","technical","sentiment","portfolio","alerts","news","intelligence"];
+    const updateActive = () => {
+      const marker = 150;
+      let current = ids[0];
+      for (const id of ids) {
+        const section = document.getElementById(id);
+        if (section && section.getBoundingClientRect().top <= marker) current = id;
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) current = ids[ids.length - 1];
+      setActiveSection(current);
+    };
+    updateActive();
+    window.addEventListener("scroll", updateActive, {passive:true});
+    window.addEventListener("resize", updateActive);
+    return () => { window.removeEventListener("scroll",updateActive); window.removeEventListener("resize",updateActive); };
   }, []);
 
   useEffect(() => {
@@ -257,14 +263,16 @@ export default function Home() {
     <aside className="sidebar">
       <a className="brand" href="#"><span className="brand-mark"><ShieldCheck size={22}/></span><span>CRYPTO<span className="brand-accent">SENTINEL</span><small>MARKET INTELLIGENCE</small></span></a>
       <div className="nav-label">WORKSPACE</div>
-             <a className={"nav-item "+(activeSection==="overview"?"active":"")} href="#overview" onClick={()=>setActiveSection("overview")}><Activity size={17}/> Overview</a>
-       <a className={"nav-item "+(activeSection==="markets"?"active":"")} href="#markets" onClick={()=>setActiveSection("markets")}><TrendingUp size={17}/> Markets</a>
-       <a className={"nav-item "+(activeSection==="intelligence"?"active":"")} href="#intelligence" onClick={()=>setActiveSection("intelligence")}><BrainCircuit size={17}/> AI Intelligence</a>
-       <a className={"nav-item "+(activeSection==="news"?"active":"")} href="#news" onClick={()=>setActiveSection("news")}><Newspaper size={17}/> News & Insights</a>
-       <a className={"nav-item "+(activeSection==="technical"?"active":"")} href="#technical" onClick={()=>setActiveSection("technical")}><TrendingUp size={17}/> Technical analysis</a>
-       <a className={"nav-item "+(activeSection==="sentiment"?"active":"")} href="#sentiment" onClick={()=>setActiveSection("sentiment")}><Newspaper size={17}/> Sentiment</a>
-       <a className={"nav-item "+(activeSection==="portfolio"?"active":"")} href="#portfolio" onClick={()=>setActiveSection("portfolio")}><ShieldCheck size={17}/> Portfolio & risk</a>
-       <a className={"nav-item "+(activeSection==="alerts"?"active":"")} href="#alerts" onClick={()=>setActiveSection("alerts")}><Activity size={17}/> Alerts</a>
+            <a className={"nav-item "+(activeSection==="overview"?"active":"")} href="#overview" onClick={()=>setActiveSection("overview")}><Activity size={17}/> Overview</a>
+      <a className={"nav-item "+(activeSection==="event-intelligence"?"active":"")} href="#event-intelligence" onClick={()=>setActiveSection("event-intelligence")}><Activity size={17}/> Event intelligence</a>
+      <a className={"nav-item "+(activeSection==="markets"?"active":"")} href="#markets" onClick={()=>setActiveSection("markets")}><TrendingUp size={17}/> Markets</a>
+      <a className={"nav-item "+(activeSection==="technical"?"active":"")} href="#technical" onClick={()=>setActiveSection("technical")}><TrendingUp size={17}/> Technical analysis</a>
+      <a className={"nav-item "+(activeSection==="sentiment"?"active":"")} href="#sentiment" onClick={()=>setActiveSection("sentiment")}><Newspaper size={17}/> Sentiment</a>
+      <a className={"nav-item "+(activeSection==="portfolio"?"active":"")} href="#portfolio" onClick={()=>setActiveSection("portfolio")}><ShieldCheck size={17}/> Portfolio overview</a>
+      <Link className="nav-item" href="/portfolio"><Wallet size={17}/> My assets</Link>
+      <a className={"nav-item "+(activeSection==="alerts"?"active":"")} href="#alerts" onClick={()=>setActiveSection("alerts")}><Activity size={17}/> Alerts</a>
+      <a className={"nav-item "+(activeSection==="news"?"active":"")} href="#news" onClick={()=>setActiveSection("news")}><Newspaper size={17}/> News & insights</a>
+      <a className={"nav-item "+(activeSection==="intelligence"?"active":"")} href="#intelligence" onClick={()=>setActiveSection("intelligence")}><BrainCircuit size={17}/> Intelligence tools</a>
     </aside>
     <section className="main">
       <header className="topbar"><div><div className="eyebrow">LIVE — MARKET OVERVIEW</div><h1>Market overview</h1></div><div className="top-actions"><span className="live-pill"><i/> LIVE DATA</span><button className="icon-button" onClick={refresh} aria-label="Refresh"><RefreshCw size={17}/></button>{session?<button className="account-button" onClick={()=>setAuthOpen(true)}><UserRound size={15}/>{session.user.email?.split("@")[0]||"Account"}</button>:<button className="account-button" onClick={()=>{setAuthOpen(true);setAuthMessage("");}}><UserRound size={15}/> Sign in</button>}</div></header>
@@ -420,7 +428,7 @@ export default function Home() {
       </section>
 
       <section className="content-grid lower-grid" id="intelligence">
-        <div className="panel ai-panel"><div className="panel-head"><div><div className="eyebrow">AI MARKET ANALYSIS</div><h3><Sparkles size={18}/> Sentinel AI</h3></div><span className="ai-tag">GROQ POWERED</span></div><p className="panel-desc">Ask for an evidence-aware market briefing using live tracked prices and recent headlines when available.</p><textarea value={question} onChange={e=>setQuestion(e.target.value)} rows={3} placeholder="Ask about market conditions, risk or scenarios…"/><button className="primary-button" onClick={analyze} disabled={thinking||!question.trim()}>{thinking?<><RefreshCw className="spin" size={16}/> Analyzing…</>:<><BrainCircuit size={16}/> Analyze market</>}</button>{answer&&<div className="ai-answer"><b>COORDINATED MULTI-AGENT ANALYSIS</b><div className="agent-chips">{agentNames.map(name=><span key={name}>{name}</span>)}</div><p>{answer}</p></div>}</div>
+        <div className="panel ai-panel"><div className="panel-head"><div><div className="eyebrow">MARKET ANALYSIS</div><h3><Sparkles size={18}/> Sentinel AI</h3></div><span className="ai-tag">GROQ POWERED</span></div><p className="panel-desc">Ask for an evidence-aware market briefing using live tracked prices and recent headlines when available.</p><textarea value={question} onChange={e=>setQuestion(e.target.value)} rows={3} placeholder="Ask about market conditions, risk or scenarios…"/><button className="primary-button" onClick={analyze} disabled={thinking||!question.trim()}>{thinking?<><RefreshCw className="spin" size={16}/> Analyzing…</>:<><BrainCircuit size={16}/> Analyze market</>}</button>{answer&&<div className="ai-answer"><b>MARKET ANALYSIS</b><p>{answer}</p></div>}</div>
         <div className="panel"><div className="panel-head"><div><div className="eyebrow">SENTINEL INTELLIGENCE</div><h3><Activity size={18}/> Market pulse</h3></div><span className="tiny-live">● LIVE</span></div><div className="pulse-grid"><div><span>Tracked markets</span><b>{assets.length||"—"}</b></div><div><span>Gainers</span><b className="positive">{assets.length?gainers:"—"}</b></div><div><span>Losers</span><b className="negative">{assets.length?assets.length-gainers:"—"}</b></div><div><span>24h volume</span><b>{assets.length?"$"+compact(totalVolume):"—"}</b></div></div><p className="pulse-note">Snapshot based on the Binance Spot pairs monitored above. Market conditions can change quickly.</p></div>
       </section>
       <footer><span>CRYPTO SENTINEL © {new Date().getFullYear()}</span><span>Market data: Binance Spot · Charts and widgets: TradingView</span><span>{updated?"Updated "+new Date(updated).toLocaleTimeString():"Connecting to market feed…"}</span></footer>
