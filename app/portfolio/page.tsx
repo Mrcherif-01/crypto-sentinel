@@ -56,7 +56,7 @@ export default function PortfolioPage() {
     const {data:{subscription}} = client.auth.onAuthStateChange(async (_event,next) => {
       setSession(next); setReady(false);
       if(next?.user?.id) {
-        const {data,error} = await supabase.from("user_workspace").select("portfolio").eq("user_id",next.user.id).maybeSingle();
+        const {data,error} = await client.from("user_workspace").select("portfolio").eq("user_id",next.user.id).maybeSingle();
         if(error) setError("Could not load your cloud portfolio.");
         else setHoldings(Array.isArray(data?.portfolio) ? data.portfolio : []);
       } else loadGuest();
