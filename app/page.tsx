@@ -84,6 +84,10 @@ export default function Home() {
   const [alertDirection,setAlertDirection] = useState<"above"|"below">("above");
   const [alertPrice,setAlertPrice] = useState("");
   const [alertEvents,setAlertEvents] = useState<string[]>([]);
+  const [scenarioMove,setScenarioMove] = useState(10);
+  const [brief,setBrief] = useState("");
+  const [briefBusy,setBriefBusy] = useState(false);
+  const [briefError,setBriefError] = useState("");
 
 
   const refresh = useCallback(async () => {
@@ -161,6 +165,23 @@ export default function Home() {
   const visibleNews = useMemo(()=>newsFilter==="All"?news:news.filter(n=>n.source===newsFilter),[news,newsFilter]);
   const totalVolume = assets.reduce((s,a)=>s+a.quoteVolume,0);
   const gainers = assets.filter(a=>a.change24h>0).length;
+  const marketEvents = useMemo(()=>news.slice(0,12).map(n=>{
+    const text=(n.title+" "+n.description).toLowerCase();
+    const matched=assets.filter(a=>text.includes(shortName(a.symbol).toLowerCase()));
+    const riskWords=["hack","exploit","lawsuit","ban","liquidation","outage","breach","fraud","investigation"];
+    const positiveWords=["approval","partnership","launch","adoption","inflow","upgrade"];
+    const severity=riskWords.some(w=>text.includes(w))?"High":positiveWords.some(w=>text.includes(w))?"Watch":"Info";
+    return {...n,matched:matched.map(a=>a.symbol),severity};
+  }).filter(n=>n.severity!=="Info"||n.matched.length>0).slice(0,6),[news,assets]);
+  const anomalies=useMemo(()=>assets.filter(a=>Math.abs(a.change24h)>=3).sort((a,b)=>Math.abs(b.change24h)-Math.abs(a.change24h)),[assets]);
+  const portfolioImpact=portfolioExposure.map(h=>{const a=assets.find(x=>x.symbol===h.symbol);return {...h,change:a?.change24h??0,impact:(a?.change24h??0)/100*h.value};});
+  const scenarioImpact=portfolioValue*scenarioMove/100;
+  async function generateBrief(){
+    setBriefBusy(true);setBriefError("");setBrief("");
+    try{const r=await fetch("/api/brief",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({assets,news:news.slice(0,10),portfolio:portfolioExposure.map(h=>({symbol:h.symbol,weight:h.weight,value:h.value,avgPrice:h.avgPrice,quantity:h.quantity}))})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Briefing unavailable");setBrief(d.brief);}
+    catch(e){setBriefError(e instanceof Error?e.message:"Unable to generate briefing.");}
+    finally{setBriefBusy(false);}
+  }
 
   const closes=candles.map(c=>c.price);
   const ema=(values:number[],period:number)=>{if(values.length<period)return null;const k=2/(period+1);return values.slice(1).reduce((prev,value)=>value*k+prev*(1-k),values[0]);};
@@ -239,6 +260,25 @@ export default function Home() {
         <div className="stat-card"><div className="stat-label">24H QUOTE VOLUME <TrendingUp size={16}/></div><div className="stat-value">{assets.length? "$"+compact(totalVolume):"—"}</div><div className="stat-foot">Across tracked assets</div></div>
         <div className="stat-card"><div className="stat-label">POSITIVE MOMENTUM <ArrowUpRight size={16}/></div><div className="stat-value">{assets.length?gainers+"/"+assets.length:"—"}</div><div className="stat-foot">Assets up over 24 hours</div></div>
         <div className="stat-card"><div className="stat-label">RISK MONITOR <ShieldCheck size={16}/></div><div className="stat-value">Active</div><div className="stat-foot">Market conditions monitored</div></div>
+      </section>
+
+      <section className="sentinel-engine" id="event-intelligence">
+        <div className="section-heading"><div><div className="eyebrow">SIGNAL CORRELATION · LIVE EVIDENCE</div><h2>Sentinel Intelligence Engine</h2><p>Connects publisher headlines, Binance price action and your recorded holdings. Rules are explicit; AI interpretation is generated separately.</p></div><span className="live-pill"><i/> LIVE ANALYSIS</span></div>
+        <div className="engine-grid">
+          <div className="panel engine-events"><div className="panel-head"><div><div className="eyebrow">01 · MARKET EVENT INTELLIGENCE</div><h3>Events worth reviewing</h3></div><span className="news-count">{marketEvents.length} signals</span></div>
+            {marketEvents.length?marketEvents.map((event,i)=><a className="engine-event" href={event.link} target="_blank" rel="noreferrer" key={event.link+i}><div className="engine-event-top"><span className={"event-severity "+event.severity.toLowerCase()}>{event.severity}</span><span>{event.source}</span></div><b>{event.title}</b><p>{event.matched.length?("Related tracked assets: "+event.matched.map(shortName).join(", ")):"Potential market-wide relevance · no tracked ticker explicitly named"}</p><small>Publisher headline · {event.publishedAt?new Date(event.publishedAt).toLocaleString():"recent"} ↗</small></a>):<p className="engine-empty">No high-priority keywords or ticker-linked headlines in the current feed. This is not proof that no market event exists.</p>}
+          </div>
+          <div className="panel engine-anomalies"><div className="eyebrow">02 · PRICE ANOMALY DETECTION</div><h3>Unusual 24h moves</h3><p className="panel-desc">Rule-based threshold: absolute 24-hour change of at least 3%. This is a screening rule, not statistical anomaly detection.</p>
+            {anomalies.length?anomalies.map(a=><div className="anomaly-row" key={a.symbol}><b>{shortName(a.symbol)}</b><span className={a.change24h>=0?"positive":"negative"}>{a.change24h>=0?"+":""}{a.change24h.toFixed(2)}%</span><small>{money(a.price)}</small></div>):<p className="engine-empty">No tracked asset currently exceeds the ±3% screening threshold.</p>}
+          </div>
+        </div>
+        <div className="engine-grid">
+          <div className="panel engine-portfolio"><div className="eyebrow">03 · PERSONAL PORTFOLIO INTELLIGENCE</div><h3>Live exposure to market moves</h3><p className="panel-desc">Estimated mark-to-market contribution using current Binance price changes and your saved quantities.</p>
+            {portfolioImpact.length?portfolioImpact.map(h=><div className="anomaly-row" key={h.symbol}><b>{shortName(h.symbol)} <small>{h.weight.toFixed(1)}% weight</small></b><span className={h.impact>=0?"positive":"negative"}>{h.impact>=0?"+":""}{money(h.impact)}</span><small>{h.change>=0?"+":""}{h.change.toFixed(2)}% 24h</small></div>):<p className="engine-empty">Add holdings in Portfolio & Risk to see which market moves affect your exposure.</p>}
+          </div>
+          <div className="panel engine-simulator"><div className="eyebrow">04 · WHAT-IF SCENARIO SIMULATOR</div><h3>Portfolio shock test</h3><p className="panel-desc">Apply a uniform hypothetical price move to the current portfolio value. This is a simple sensitivity calculation, not a forecast.</p><div className="scenario-value">{scenarioMove>0?"+":""}{scenarioMove}%</div><input aria-label="Hypothetical market move" type="range" min="-50" max="50" step="1" value={scenarioMove} onChange={e=>setScenarioMove(Number(e.target.value))}/><div className="scenario-range"><span>-50%</span><span>0%</span><span>+50%</span></div><div className="scenario-result"><span>Estimated P&amp;L impact</span><b className={scenarioImpact>=0?"positive":"negative"}>{scenarioImpact>=0?"+":""}{money(scenarioImpact)}</b></div><small>Assumes every holding moves by the same percentage; excludes fees, slippage and correlations.</small></div>
+        </div>
+        <div className="panel engine-brief"><div className="panel-head"><div><div className="eyebrow">05 · DAILY AI MARKET BRIEFING</div><h3><Sparkles size={17}/> Your evidence-based daily brief</h3></div><button className="primary-button" onClick={generateBrief} disabled={briefBusy||!assets.length}>{briefBusy?"Generating…":"Generate briefing"}</button></div><p className="panel-desc">Groq summarizes the current market snapshot, publisher headlines and your portfolio context. It does not fetch independent evidence or predict prices.</p>{briefError&&<div className="notice">{briefError}</div>}{brief&&<div className="engine-brief-output">{brief}</div>}</div>
       </section>
       <section className="content-grid" id="markets">
         <div className="panel chart-panel"><div className="panel-head"><div><div className="eyebrow">PRICE PERFORMANCE</div><h3>{shortName(selected)} <span className="muted">/ USDT</span></h3></div><select value={selected} onChange={e=>setSelected(e.target.value)}>{(assets.length?assets:[{symbol:"BTCUSDT"},{symbol:"ETHUSDT"},{symbol:"SOLUSDT"},{symbol:"BNBUSDT"},{symbol:"XRPUSDT"},{symbol:"ADAUSDT"}] as any[]).map(a=><option key={a.symbol} value={a.symbol}>{shortName(a.symbol)}</option>)}</select></div>
