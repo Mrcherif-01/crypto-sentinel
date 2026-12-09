@@ -256,7 +256,7 @@ export default function Home() {
     setThinking(true); setAnswer("");
     try {
       const r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,assets,news:news.slice(0,6)})});
-      const d=await r.json(); if(!r.ok) throw new Error(d.error||"AI analysis failed"); setAnswer(d.answer);
+      const d=await r.json(); if(!r.ok) throw new Error(d.error||"AI analysis failed"); setAnswer(d.answer); setAiDepth(false);
     } catch(e) {setAnswer(e instanceof Error?e.message:"AI analysis unavailable. Check GROQ_API_KEY in Vercel.");}
     finally {setThinking(false);}
   }
@@ -438,7 +438,22 @@ export default function Home() {
           <header className="sentinel-chat-head"><div className="sentinel-chat-brand"><span className="sentinel-chat-orb"><BrainCircuit size={19}/></span><span><b>Sentinel AI</b><small><i/> GROQ MULTI-AGENT · ONLINE</small></span></div><div className="sentinel-chat-actions"><button type="button" onClick={()=>setAiDepth(v=>!v)} title="Toggle 3D response view"><Maximize2 size={16}/></button><button type="button" onClick={()=>setChatOpen(false)} aria-label="Close chat"><Minimize2 size={16}/></button></div></header>
           <div className="sentinel-chat-body">
             <div className="sentinel-chat-welcome"><div className="sentinel-welcome-orbit"><span/><span/><span/></div><div><b>Market intelligence, on demand.</b><p>Ask about price action, market risks, headlines or conditional scenarios. I’ll use the latest tracked market snapshot.</p></div></div>
-            {answer&&<article className={"sentinel-ai-response "+(aiDepth?"depth-mode":"")}><div className="sentinel-response-top"><span><Sparkles size={14}/> ANALYSIS</span><button type="button" onClick={()=>setAiDepth(v=>!v)}>{aiDepth?"FLAT VIEW":"3D VIEW"}</button></div><div className="sentinel-response-content">{answer.split(/\n+/).filter(Boolean).map((line,i)=><p key={i}>{line}</p>)}</div><div className="sentinel-response-foot">Evidence-aware · Not financial advice</div></article>}
+            {answer&&<div className="sentinel-rich-result">
+              <div className="sentinel-visual-stage">
+                <div className={"sentinel-market-universe "+(aiDepth?"universe-paused":"")}><div className="universe-ring ring-a"/><div className="universe-ring ring-b"/><div className="universe-ring ring-c"/><div className="universe-core"><BrainCircuit size={29}/><b>LIVE<br/>MARKET</b></div>
+                  {assets.slice(0,6).map((asset,i)=><button type="button" key={asset.symbol} className={"universe-coin coin-"+i} onClick={()=>{setSelected(asset.symbol);setQuestion("Analyze "+shortName(asset.symbol)+" using its latest price, 24h change and market context.");}} title={"Analyze "+shortName(asset.symbol)}><b>{shortName(asset.symbol)}</b><small className={asset.change24h>=0?"positive":"negative"}>{asset.change24h>=0?"+":""}{asset.change24h.toFixed(2)}%</small></button>)}
+                </div>
+                <div className="sentinel-stage-caption"><span>INTERACTIVE MARKET CONSTELLATION</span><small>Click an asset to inspect it · Drag-free orbital view</small></div>
+              </div>
+              <div className="sentinel-ai-response"><div className="sentinel-response-top"><span><Sparkles size={14}/> GROQ INTELLIGENCE</span><button type="button" onClick={()=>setAiDepth(v=>!v)}>{aiDepth?"RESUME MOTION":"PAUSE 3D"}</button></div>
+                <div className="sentinel-response-content">{answer.split(/\n+/).filter(Boolean).map((line,i)=><p key={i}>{line}</p>)}</div>
+                <div className="sentinel-response-foot">Four specialist agents · Evidence-aware · Informational, not financial advice</div>
+              </div>
+              <section className="sentinel-data-visual"><div className="sentinel-visual-title"><span>MARKET SNAPSHOT</span><small>Live Binance data · refreshed every 20 seconds</small></div>
+                <div className="sentinel-asset-visuals">{assets.slice(0,5).map(asset=><button type="button" key={asset.symbol} onClick={()=>setSelected(asset.symbol)} className="sentinel-asset-tile"><span>{shortName(asset.symbol)}</span><b>{money(asset.price)}</b><i className={asset.change24h>=0?"positive":"negative"}>{asset.change24h>=0?"+":""}{asset.change24h.toFixed(2)}% 24H</i><span className="sentinel-mini-track"><i style={{width:Math.max(4,Math.min(100,50+asset.change24h*5))+"%"}}/></span></button>)}</div>
+              </section>
+              {news.filter(item=>item.imageUrl).length>0&&<section className="sentinel-media-visual"><div className="sentinel-visual-title"><span>VISUAL NEWS CONTEXT</span><small>Images from linked news sources</small></div><div className="sentinel-media-strip">{news.filter(item=>item.imageUrl).slice(0,3).map(item=><a href={item.link} target="_blank" rel="noreferrer" key={item.link}><img src={item.imageUrl} alt="News story visual" loading="lazy"/><b>{item.title}</b><small>{item.source} · Open source ↗</small></a>)}</div></section>}
+            </div>}
             {thinking&&<div className="sentinel-thinking"><span/><span/><span/> Analyzing live context with Groq agents…</div>}
             {!answer&&!thinking&&<div className="sentinel-suggestions"><button type="button" onClick={()=>setQuestion("What are the biggest risks in the current crypto market?")}>What are the key market risks?</button><button type="button" onClick={()=>setQuestion("Compare BTC, ETH and SOL using the latest tracked market data.")}>Compare BTC, ETH and SOL</button><button type="button" onClick={()=>setQuestion("Build bullish, bearish and neutral scenarios for the current market.")}>Explore market scenarios</button></div>}
           </div>
