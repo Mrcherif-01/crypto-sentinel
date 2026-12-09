@@ -52,6 +52,8 @@ export default function Home() {
   const [thinking,setThinking] = useState(false);
   const [error,setError] = useState("");
   const [newsFilter,setNewsFilter] = useState("All");
+  const [sentimentFilter,setSentimentFilter] = useState("All");
+  const [sentimentQuery,setSentimentQuery] = useState("");
   const [portfolio,setPortfolio] = useState<{symbol:string;quantity:number;avgPrice:number}[]>([]);
   const [portfolioSymbol,setPortfolioSymbol] = useState("BTCUSDT");
   const [portfolioQty,setPortfolioQty] = useState("0.01");
@@ -125,6 +127,7 @@ export default function Home() {
   const bollinger=sma20!==null&&std20!==null?{upper:sma20+2*std20,middle:sma20,lower:sma20-2*std20}:null;
   const sentiment=(headline:string)=>{const pos=["surge","rally","gain","growth","approval","adoption","bullish","record","launch","partnership","inflow"];const neg=["crash","drop","fall","hack","lawsuit","ban","fraud","bearish","outflow","risk","warning","liquidation"];const t=headline.toLowerCase();const score=pos.filter(w=>t.includes(w)).length-neg.filter(w=>t.includes(w)).length;return score>0?"Positive":score<0?"Negative":"Neutral";};
   const sentimentCounts={positive:news.filter(n=>sentiment(n.title)==="Positive").length,negative:news.filter(n=>sentiment(n.title)==="Negative").length,neutral:news.filter(n=>sentiment(n.title)==="Neutral").length};
+  const classifiedNews=useMemo(()=>news.filter(n=>(sentimentFilter==="All"||sentiment(n.title)===sentimentFilter)&&(`${n.title} ${n.source} ${n.description}`).toLowerCase().includes(sentimentQuery.toLowerCase())),[news,sentimentFilter,sentimentQuery]);
   const portfolioValue=portfolio.reduce((s,h)=>s+(assets.find(a=>a.symbol===h.symbol)?.price??h.avgPrice)*h.quantity,0);
   const portfolioCostValue=portfolio.reduce((s,h)=>s+h.avgPrice*h.quantity,0);
   const portfolioPnl=portfolioValue-portfolioCostValue;
@@ -190,9 +193,27 @@ export default function Home() {
         <div className="panel technical-chart"><div className="panel-head"><h3>{shortName(selected)} technical history</h3><span className="tiny-live">BINANCE · 1H</span></div><div className="chart-wrap">{candles.length?<ResponsiveContainer width="100%" height="100%"><AreaChart data={candles}><CartesianGrid stroke="#202b37" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="time" tick={{fill:"#718094",fontSize:10}} axisLine={false} tickLine={false}/><YAxis domain={["auto","auto"]} orientation="right" tick={{fill:"#718094",fontSize:10}} axisLine={false} tickLine={false}/><Tooltip contentStyle={{background:"#101923",border:"1px solid #293747"}} formatter={(v:any)=>money(Number(v))}/><Area type="monotone" dataKey="price" stroke="#62e6b5" fill="#62e6b522" dot={false}/></AreaChart></ResponsiveContainer>:<div className="chart-empty">Waiting for candle history…</div>}</div><p className="pulse-note">Indicators are descriptive, not standalone buy or sell recommendations.</p></div>
       </section>
       <section className="module-section" id="sentiment">
-        <div className="section-heading"><div><div className="eyebrow">ROLE 03 · NEWS & SENTIMENT INTELLIGENCE</div><h2>News sentiment monitor</h2><p>Headline keyword classification from RSS. This first version is heuristic, not a trained sentiment model.</p></div></div>
-        <div className="sentiment-grid"><div className="panel sentiment-stat"><span>POSITIVE</span><b className="positive">{sentimentCounts.positive}</b></div><div className="panel sentiment-stat"><span>NEUTRAL</span><b>{sentimentCounts.neutral}</b></div><div className="panel sentiment-stat"><span>NEGATIVE</span><b className="negative">{sentimentCounts.negative}</b></div></div>
-        <div className="panel"><div className="panel-head"><h3>Headline classification</h3><span className="news-count">{news.length} stories</span></div><div className="sentiment-list">{news.slice(0,8).map((n,i)=><div className="sentiment-row" key={n.link+i}><span className={"sentiment-tag "+sentiment(n.title).toLowerCase()}>{sentiment(n.title)}</span><span>{n.title}</span><small>{n.source}</small></div>)}{!news.length&&<p className="muted">No RSS headlines available.</p>}</div></div>
+        <div className="section-heading"><div><div className="eyebrow">ROLE 03 · NEWS & SENTIMENT INTELLIGENCE</div><h2>News sentiment monitor</h2><p>Scan the latest headlines, narrow by sentiment and inspect the publisher before opening a story.</p></div><span className="news-count">{news.length} STORIES ANALYZED</span></div>
+        <div className="sentiment-overview">
+          <div className="panel sentiment-stat sentiment-positive"><span><i/> POSITIVE SIGNALS</span><b>{sentimentCounts.positive}</b><small>Potentially favorable language</small></div>
+          <div className="panel sentiment-stat sentiment-neutral"><span><i/> NEUTRAL SIGNALS</span><b>{sentimentCounts.neutral}</b><small>Informational or mixed language</small></div>
+          <div className="panel sentiment-stat sentiment-negative"><span><i/> NEGATIVE SIGNALS</span><b>{sentimentCounts.negative}</b><small>Potential risk-related language</small></div>
+        </div>
+        <div className="panel sentiment-board">
+          <div className="sentiment-board-head"><div><div className="eyebrow">EDITORIAL SIGNALS</div><h3>Headline classification</h3><p>Keyword-based first-pass classification — not a measure of actual market impact.</p></div><div className="sentiment-search"><Search size={15}/><input value={sentimentQuery} onChange={e=>setSentimentQuery(e.target.value)} placeholder="Search headlines or publishers"/></div></div>
+          <div className="sentiment-toolbar">
+            <div className="sentiment-tabs">{["All","Positive","Neutral","Negative"].map(filter=><button key={filter} className={sentimentFilter===filter?"active":""} onClick={()=>setSentimentFilter(filter)}>{filter}<span>{filter==="All"?news.length:sentimentCounts[filter.toLowerCase() as "positive"|"neutral"|"negative"]}</span></button>)}</div>
+            <span className="sentiment-results">Showing {Math.min(classifiedNews.length,12)} of {classifiedNews.length}</span>
+          </div>
+          <div className="sentiment-cards">{classifiedNews.slice(0,12).map((n,i)=><a className="sentiment-story" href={n.link} target="_blank" rel="noreferrer" key={n.link+i}>
+            <div className="sentiment-story-top"><span className={"sentiment-tag "+sentiment(n.title).toLowerCase()}>{sentiment(n.title)}</span><span className="sentiment-story-source">{n.source}</span></div>
+            <h4>{n.title}</h4>
+            {n.description&&<p>{n.description}</p>}
+            <div className="sentiment-story-foot"><span>{n.publishedAt?new Date(n.publishedAt).toLocaleString():"Recently published"}</span><span>Read story <ExternalLink size={12}/></span></div>
+          </a>)}
+          {!classifiedNews.length&&<div className="news-empty">No headlines match this filter. Try another sentiment or search term.</div>}</div>
+          <div className="sentiment-disclaimer">Sentiment is inferred from headline keywords only. Verify the original article; classification can miss context, sarcasm and negation.</div>
+        </div>
       </section>
       <section className="module-section" id="portfolio">
         <div className="section-heading"><div><div className="eyebrow">ROLE 05 · PORTFOLIO & RISK</div><h2>Portfolio risk workspace</h2><p>Holdings, estimated value, unrealized P&L and concentration. Saved locally in this browser.</p></div></div>
