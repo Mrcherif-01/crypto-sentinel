@@ -165,3 +165,71 @@
 .coverage-story-link{display:flex;align-items:center;gap:5px;margin-top:auto;padding-top:10px;color:#71dfb6;font-size:9px}
 .coverage-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px 15px;border-top:1px solid #243440;color:#73869a;font-size:9px;line-height:1.5}
 @media(max-width:760px){.coverage-header{flex-direction:column;padding:18px}.coverage-header-actions{align-items:flex-start;flex-direction:row;flex-wrap:wrap}.coverage-stats{padding:10px;gap:6px}.coverage-stats>div{align-items:flex-start;flex-direction:column;padding:9px}.coverage-stats span{font-size:7px}.coverage-toolbar{align-items:flex-start;flex-direction:column;padding:14px 12px 10px}.coverage-filters{justify-content:flex-start}.coverage-story-grid{grid-template-columns:1fr;padding:4px 10px 13px}.coverage-story.coverage-featured{grid-template-columns:1fr;min-height:0}.coverage-featured .coverage-story-image{height:150px;min-height:150px}.coverage-featured .coverage-story-content{padding:14px}.coverage-featured .coverage-story-content h4{font-size:13px}.coverage-footer{align-items:flex-start;flex-direction:column;padding:11px 12px}.coverage-story-content h4{font-size:12px}}
+
+
+/* Portfolio & risk — rebuilt workspace */
+.portfolio-workspace{scroll-margin-top:28px}
+.portfolio-section-heading{align-items:flex-end}
+.portfolio-save-state{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #2b4d43;border-radius:20px;background:#10231e;color:#7adfba;font:9px 'DM Mono',monospace;letter-spacing:.65px;white-space:nowrap}
+.portfolio-save-state i{width:6px;height:6px;border-radius:50%;background:#6de3b7;box-shadow:0 0 8px #6de3b788}
+.portfolio-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 13px}
+.portfolio-overview>.panel{position:relative;min-width:0;padding:17px 18px;overflow:hidden;background:linear-gradient(145deg,#14212c,#0e1821);border:1px solid #293b49}
+.portfolio-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#8c9daf;font:9px 'DM Mono',monospace;letter-spacing:.65px}
+.portfolio-icon{display:grid;place-items:center;width:30px;height:30px;border:1px solid #304451;border-radius:8px;background:#172733;color:#75dcb5}
+.portfolio-overview strong{display:block;margin:14px 0 5px;color:#edf4f8;font-size:25px;letter-spacing:-.8px;overflow-wrap:anywhere}
+.portfolio-overview small{display:block;min-height:27px;color:#8192a4;font-size:9px;line-height:1.5}
+.portfolio-pnl-card strong.positive,.portfolio-overview strong.positive{color:#68dfb3}
+.portfolio-overview strong.negative{color:#f1848d}
+.warning-text{color:#edbd70!important}
+.portfolio-main-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr);gap:13px;margin-bottom:13px}
+.portfolio-add-card,.portfolio-risk-guide{padding:19px}
+.portfolio-subheading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:17px}
+.portfolio-subheading h3,.portfolio-risk-guide h3,.portfolio-holdings-heading h3{margin:6px 0 5px;font-size:15px;letter-spacing:-.25px}
+.portfolio-subheading p,.portfolio-risk-guide>p,.portfolio-holdings-heading p{margin:0;color:#8394a6;font-size:10px;line-height:1.6}
+.portfolio-step{color:#71869a;font:9px 'DM Mono',monospace;white-space:nowrap}
+.portfolio-inputs{grid-template-columns:1fr 1fr;gap:12px}
+.portfolio-inputs label{font:9px 'DM Mono',monospace;letter-spacing:.45px;color:#8fa0b1}
+.portfolio-inputs label:nth-child(3){grid-column:1/-1}
+.portfolio-inputs input,.portfolio-inputs select{height:42px;padding:0 12px;border:1px solid #2c3d4b;border-radius:8px;background:#0a141d;color:#e8eff5;font:11px Manrope,Arial,sans-serif;outline:none}
+.portfolio-inputs input:focus,.portfolio-inputs select:focus{border-color:#4b9d7e;box-shadow:0 0 0 2px #4b9d7e20}
+.portfolio-add-button{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;height:42px!important;border-radius:8px!important}
+.portfolio-add-button span{font-size:17px;line-height:1}
+.portfolio-form-hint{display:flex;align-items:flex-start;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #263744;color:#8192a4;font-size:9px;line-height:1.5}
+.portfolio-form-hint svg{flex:none;color:#69d8ae}
+.portfolio-risk-guide{display:flex;flex-direction:column}
+.portfolio-risk-guide h3{margin-top:9px;font-size:17px}
+.portfolio-risk-guide>p{max-width:370px;margin-bottom:20px}
+.risk-gauge{margin-top:auto}
+.risk-gauge-track{height:9px;overflow:hidden;border-radius:20px;background:linear-gradient(90deg,#245b4d 0%,#8a8750 58%,#9b4c56 100%);padding:1px}
+.risk-gauge-track span{display:block;height:7px;border-right:2px solid #f4f8fa;border-radius:20px;background:#f1f6f4;box-shadow:0 0 6px #fff8;transition:width .25s}
+.risk-gauge-labels{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:8px;color:#718397;font:8px 'DM Mono',monospace}
+.risk-gauge-labels b{color:#b7c4cf;font-weight:500}
+.risk-guide-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:20px;padding-top:13px;border-top:1px solid #293946}
+.risk-guide-foot>span{font-size:11px;font-weight:800;color:#a6b5c2}
+.risk-guide-foot small{max-width:130px;color:#728497;font-size:8px;line-height:1.4;text-align:right}
+.portfolio-holdings-card{padding:19px}
+.portfolio-holdings-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.portfolio-count{padding:7px 10px;border:1px solid #304250;border-radius:20px;color:#a1b1bf;font:9px 'DM Mono',monospace;white-space:nowrap}
+.portfolio-table-head,.portfolio-holding{display:grid;grid-template-columns:minmax(100px,1.15fr) minmax(70px,.8fr) minmax(90px,1fr) minmax(100px,1fr) minmax(105px,1fr) minmax(110px,1.1fr) 25px;gap:12px;align-items:center}
+.portfolio-table-head{padding:10px 8px;border-top:1px solid #293946;border-bottom:1px solid #293946;color:#73869a;font:8px 'DM Mono',monospace;letter-spacing:.5px}
+.portfolio-holding{padding:13px 8px;border-bottom:1px solid #202f3b;color:#b9c6d1;font-size:10px}
+.holding-asset{display:flex;align-items:center;gap:9px;min-width:0}
+.holding-coin{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid #315344;border-radius:50%;background:#17352c;color:#7ae0b8;font-size:12px;font-weight:800}
+.holding-asset>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.holding-asset b{color:#e5edf3;font-size:11px}
+.holding-asset small{color:#75889b;font:8px 'DM Mono',monospace}
+.portfolio-holding>b{color:#e7eef4;font-size:10px}
+.portfolio-holding>.positive{color:#69dfb3}.portfolio-holding>.negative{color:#f1848d}
+.holding-allocation{display:flex;align-items:center;gap:7px;min-width:0}
+.holding-allocation>div{height:5px;flex:1;min-width:25px;overflow:hidden;border-radius:8px;background:#263744}
+.holding-allocation>div span{display:block;height:100%;border-radius:8px;background:#60d5a9}
+.holding-allocation small{width:33px;color:#93a4b4;font:8px 'DM Mono',monospace;text-align:right}
+.holding-remove{width:24px;height:24px;border:1px solid #3b414b;border-radius:6px;background:#1a222b;color:#a8b4bf;font-size:16px;cursor:pointer}
+.holding-remove:hover{border-color:#a9535d;color:#f18a91}
+.portfolio-empty{display:flex;align-items:center;flex-direction:column;padding:32px 15px;text-align:center}
+.portfolio-empty-icon{display:grid;place-items:center;width:46px;height:46px;border:1px solid #315344;border-radius:13px;background:#17342b;color:#70dcb4}
+.portfolio-empty h4{margin:13px 0 5px;color:#dce6ed;font-size:13px}
+.portfolio-empty p{max-width:390px;margin:0;color:#8293a5;font-size:10px;line-height:1.6}
+.portfolio-table-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;color:#708396;font-size:8px;line-height:1.5}
+@media(max-width:1050px){.portfolio-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.portfolio-main-grid{grid-template-columns:1fr}.portfolio-table-head,.portfolio-holding{grid-template-columns:minmax(100px,1.1fr) minmax(65px,.8fr) minmax(85px,1fr) minmax(95px,1fr) minmax(100px,1fr) minmax(100px,1fr) 25px}}
+@media(max-width:760px){.portfolio-section-heading{align-items:flex-start;flex-direction:column}.portfolio-save-state{margin-top:2px}.portfolio-overview{gap:8px}.portfolio-overview>.panel{padding:13px}.portfolio-overview strong{font-size:20px}.portfolio-card-top{font-size:8px}.portfolio-main-grid{gap:9px}.portfolio-add-card,.portfolio-risk-guide,.portfolio-holdings-card{padding:14px}.portfolio-inputs{grid-template-columns:1fr}.portfolio-inputs label:nth-child(3),.portfolio-add-button{grid-column:auto}.portfolio-table-head{display:none}.portfolio-holding{grid-template-columns:1fr 1fr;gap:9px;padding:13px 4px}.holding-asset{grid-column:1/-1}.holding-allocation{grid-column:1/-1}.holding-remove{justify-self:end;grid-column:2}.portfolio-table-footer{align-items:flex-start;flex-direction:column}.portfolio-subheading{gap:6px}.portfolio-step{font-size:8px}}
