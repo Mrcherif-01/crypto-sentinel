@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import SiteNav from "@/components/SiteNav";
 import { Activity, ArrowUpRight, BrainCircuit, RefreshCw, Search, ShieldCheck, Sparkles, TrendingUp, Newspaper, ExternalLink, Clock3, UserRound, LogOut, Mail, LockKeyhole, X, Wallet, MessageCircle, Send, Maximize2, Minimize2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -262,6 +263,7 @@ export default function Home() {
   }
 
   return <main className="shell">
+    <SiteNav/>
     <aside className="sidebar">
       <a className="brand" href="#"><span className="brand-mark"><ShieldCheck size={22}/></span><span>CRYPTO<span className="brand-accent">SENTINEL</span><small>MARKET INTELLIGENCE</small></span></a>
       <div className="nav-label">WORKSPACE</div>
