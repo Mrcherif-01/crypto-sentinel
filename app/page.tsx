@@ -278,6 +278,22 @@ export default function Home() {
 
   return <main className="shell">
     <SiteNav/>
+    <section className="market-ticker" aria-label="Live cryptocurrency prices">
+      <div className="market-ticker-label"><span className="ticker-live-dot"/> LIVE MARKETS</div>
+      <div className="market-ticker-window">
+        <div className="market-ticker-track">
+          {[0,1].map(copy=><div className="market-ticker-group" key={copy} aria-hidden={copy===1}>
+            {(assets.length?assets.slice(0,10):[]).map(asset=><button type="button" className="market-ticker-item" key={asset.symbol+"-"+copy} onClick={()=>setSelected(asset.symbol)} tabIndex={copy===1?-1:0}>
+              <span className={"ticker-coin ticker-"+shortName(asset.symbol).toLowerCase()}>{shortName(asset.symbol).slice(0,1)}</span>
+              <b>{shortName(asset.symbol)}</b>
+              <span className="ticker-price">{money(asset.price)}</span>
+              <strong className={asset.change24h>=0?"positive":"negative"}>{asset.change24h>=0?"+":""}{asset.change24h.toFixed(2)}%</strong>
+            </button>)}
+            {!assets.length&&<span className="ticker-loading">Connecting to live market data…</span>}
+          </div>)}
+        </div>
+      </div>
+    </section>
     <aside className="sidebar">
       <a className="brand" href="#"><span className="brand-mark"><ShieldCheck size={22}/></span><span>CRYPTO<span className="brand-accent">SENTINEL</span><small>MARKET INTELLIGENCE</small></span></a>
       <div className="nav-label">WORKSPACE</div>
