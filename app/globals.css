@@ -513,3 +513,18 @@
 .news-redesign+#intelligence{margin-top:8px!important;padding-top:0!important}
 #intelligence.lower-grid{margin-top:8px!important}
 @media(max-width:760px){.news-redesign+#intelligence{margin-top:10px!important}#intelligence.lower-grid{margin-top:10px!important}}
+
+/* Additional newsroom depth to balance the market intelligence rail */
+.news-more-panel{padding:16px 17px;border:1px solid #243743;border-radius:13px;background:linear-gradient(145deg,#101d25,#0b151c);margin-top:1px}
+.news-more-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
+.news-more-heading h3{font-size:14px;margin:5px 0 0;color:#e5edf0}
+.news-more-heading>span{font:8px 'DM Mono',monospace;color:#7d9a92;letter-spacing:.6px}
+.news-more-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+.news-more-item{display:flex;align-items:center;gap:10px;min-width:0;padding:11px 2px;border-top:1px solid #20303a;color:#dce7e8;text-decoration:none;transition:color .2s}
+.news-more-item:hover{color:#75e5b7}
+.news-more-index{flex:none;color:#5caa8c;font:9px 'DM Mono',monospace}
+.news-more-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.news-more-copy b{font-size:10px;line-height:1.45;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.news-more-copy small{font:8px 'DM Mono',monospace;color:#81929d}
+.news-more-item>svg{flex:none;color:#6bd7ac;opacity:.7}
+@media(max-width:600px){.news-more-list{grid-template-columns:1fr}.news-more-panel{padding:13px}}
