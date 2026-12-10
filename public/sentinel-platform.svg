@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 720" fill="none">
+<defs>
+ <linearGradient id="bg" x1="120" y1="80" x2="930" y2="680" gradientUnits="userSpaceOnUse"><stop stop-color="#153d35"/><stop offset=".5" stop-color="#10232c"/><stop offset="1" stop-color="#080e16"/></linearGradient>
+ <linearGradient id="glass" x1="300" y1="140" x2="850" y2="600" gradientUnits="userSpaceOnUse"><stop stop-color="#254e4a"/><stop offset="1" stop-color="#0b1721"/></linearGradient>
+ <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a0ffdc"/><stop offset="1" stop-color="#27b982"/></linearGradient>
+ <filter id="shadow" x="0" y="0" width="1.5" height="1.5"><feGaussianBlur stdDeviation="20"/></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="585" cy="600" rx="400" ry="70" fill="#39d7a0" opacity=".12" filter="url(#shadow)"/>
+<circle cx="575" cy="330" r="270" stroke="#48dcae" stroke-opacity=".18" stroke-width="1.5" stroke-dasharray="5 12"/>
+<ellipse cx="575" cy="330" rx="340" ry="125" transform="rotate(-22 575 330)" stroke="#5de8b8" stroke-opacity=".28"/>
+<ellipse cx="575" cy="330" rx="300" ry="110" transform="rotate(48 575 330)" stroke="#5de8b8" stroke-opacity=".18"/>
+<g transform="translate(185 125) rotate(-5 350 235)">
+ <rect x="20" y="22" width="700" height="455" rx="25" fill="#02070c" opacity=".65"/>
+ <rect x="0" y="0" width="700" height="455" rx="24" fill="url(#glass)" stroke="#7beac5" stroke-opacity=".55" stroke-width="2"/>
+ <rect x="16" y="16" width="668" height="423" rx="14" fill="#08131c" stroke="#ffffff" stroke-opacity=".08"/>
+ <rect x="16" y="16" width="668" height="45" rx="14" fill="#13242c"/>
+ <circle cx="40" cy="38" r="5" fill="#62e6b5"/><circle cx="59" cy="38" r="5" fill="#e7bd6e"/><circle cx="78" cy="38" r="5" fill="#f17e8d"/>
+ <text x="108" y="43" fill="#d9eee6" font-family="Arial" font-size="13" letter-spacing="2">CRYPTO SENTINEL / MARKET INTELLIGENCE</text>
+ <rect x="34" y="83" width="142" height="335" rx="10" fill="#0e1c25"/>
+ <g fill="#7f9b9b" font-family="Arial" font-size="11"><text x="52" y="115">OVERVIEW</text><text x="52" y="158">MARKETS</text><text x="52" y="201">TECHNICAL</text><text x="52" y="244">SENTIMENT</text><text x="52" y="287">PORTFOLIO</text><text x="52" y="330">ALERTS</text><text x="52" y="373">NEWSROOM</text></g>
+ <g stroke="#26443e" stroke-width="1"><path d="M194 170H665M194 230H665M194 290H665M194 350H665"/></g>
+ <rect x="194" y="83" width="220" height="70" rx="9" fill="#142a2d" stroke="#326c59"/><text x="212" y="108" fill="#7d9a9d" font-size="10" font-family="Arial">TRACKED ASSETS</text><text x="212" y="137" fill="#e6fff5" font-size="25" font-family="Arial" font-weight="bold">06</text>
+ <rect x="428" y="83" width="237" height="70" rx="9" fill="#142a2d" stroke="#326c59"/><text x="447" y="108" fill="#7d9a9d" font-size="10" font-family="Arial">MARKET MOMENTUM</text><text x="447" y="137" fill="#72e7b8" font-size="25" font-family="Arial" font-weight="bold">+4.82%</text>
+ <rect x="194" y="170" width="471" height="154" rx="10" fill="#0d1b24" stroke="#263d43"/>
+ <path d="M212 288L252 264L291 278L331 225L372 246L414 198L452 220L491 183L535 197L572 155L613 172L649 128" stroke="url(#mint)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+ <path d="M212 288L252 264L291 278L331 225L372 246L414 198L452 220L491 183L535 197L572 155L613 172L649 128V306H212Z" fill="#3ce0a3" opacity=".09"/>
+ <rect x="194" y="340" width="220" height="78" rx="9" fill="#10232b" stroke="#263d43"/><rect x="428" y="340" width="237" height="78" rx="9" fill="#10232b" stroke="#263d43"/>
+ <g fill="#8da6a4" font-size="10" font-family="Arial"><text x="211" y="362">RISK MONITOR</text><text x="445" y="362">NEWS SIGNALS</text></g><g fill="#75e7b9" font-size="16" font-family="Arial" font-weight="bold"><text x="211" y="395">ACTIVE</text><text x="445" y="395">12 EVENTS</text></g>
+</g>
+<g transform="translate(810 390) rotate(8)"><rect x="0" y="0" width="145" height="255" rx="23" fill="#050a10" stroke="#6de6bb" stroke-width="2"/><rect x="9" y="12" width="127" height="230" rx="16" fill="#10212a"/><text x="22" y="42" fill="#e3f7ef" font-size="11" font-family="Arial">MY ASSETS</text><path d="M21 128L43 112L60 121L78 83L99 92L123 62" stroke="#6be8b6" stroke-width="3"/><g fill="#8aa5a4" font-size="9" font-family="Arial"><text x="22" y="165">BTC</text><text x="22" y="194">ETH</text><text x="22" y="223">SOL</text></g><g fill="#6be8b6" font-size="9" font-family="Arial"><text x="94" y="165">+2.8%</text><text x="94" y="194">+1.4%</text><text x="94" y="223">+4.1%</text></g></g>
+<g transform="translate(115 405)"><circle cx="70" cy="70" r="64" fill="#122f2b" stroke="#63e6b5" stroke-width="2"/><circle cx="70" cy="70" r="53" stroke="#9afbd5" stroke-opacity=".5" stroke-width="2"/><text x="70" y="89" text-anchor="middle" fill="#f7c96a" font-size="60" font-family="Arial" font-weight="bold">₿</text></g>
+<g transform="translate(800 92)"><path d="M52 0L100 18V60C100 91 80 112 52 126C24 112 4 91 4 60V18L52 0Z" fill="#153b34" stroke="#77efc4" stroke-width="2"/><path d="M32 62L46 76L74 43" stroke="#a2ffda" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g fill="#66e8b8"><circle cx="170" cy="200" r="5"/><circle cx="850" cy="280" r="5"/><circle cx="700" cy="90" r="4"/><circle cx="350" cy="590" r="4"/></g>
+</svg>
