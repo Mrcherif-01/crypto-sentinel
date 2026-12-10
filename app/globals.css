@@ -669,3 +669,14 @@
  .dashboard-section-tabs.is-open{display:grid}
  .dashboard-section-tabs button{min-width:0;width:100%;padding:12px 8px;text-align:center;background:#0d171e;border-color:#263b40}
 }
+
+
+/* Cloud account activity history */
+.cloud-history{margin:16px 0;padding:13px;border:1px solid #263a40;border-radius:10px;background:#0b151b;max-height:320px;overflow:auto}
+.cloud-history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 0 10px;color:#d8e5e3;font-size:11px}
+.cloud-history-head button{border:0;background:transparent;color:#68d9a9;font-size:10px;cursor:pointer}
+.cloud-history-head span{color:#7f9298;font:10px 'DM Mono',monospace}
+.cloud-history-item{display:grid;grid-template-columns:48px minmax(0,1fr);gap:5px 9px;padding:9px 0;border-top:1px solid #1e3037;color:#b8c7c8;font-size:10px;line-height:1.45}
+.cloud-history-type{color:#66d9a9;font:8px 'DM Mono',monospace;letter-spacing:.7px}
+.cloud-history-item time{grid-column:2;color:#70848b;font:8px 'DM Mono',monospace}
+.cloud-history-empty{color:#819198;font-size:10px;line-height:1.5}
