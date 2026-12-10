@@ -645,3 +645,27 @@
 @keyframes tickerPulse{0%,100%{opacity:1}50%{opacity:.4}}
 @media(prefers-reduced-motion:reduce){.market-ticker-track,.ticker-live-dot{animation:none}.market-ticker-window{overflow-x:auto}.market-ticker-track{transform:none}}
 @media(max-width:760px){.market-ticker{margin:-6px 0 15px;height:49px}.market-ticker-label{padding:0 10px;font-size:7px}.market-ticker-item{height:49px;min-width:155px;gap:7px;padding:0 11px}.ticker-coin{width:22px;height:22px}.ticker-price{font-size:9px}}
+
+
+/* Dashboard section tabs — upgrade 1 */
+.dashboard-tabbar{position:sticky;top:74px;z-index:24;display:flex;align-items:center;justify-content:center;margin:0 0 22px;padding:7px;border:1px solid #243b3c;border-radius:12px;background:rgba(9,17,23,.92);backdrop-filter:blur(16px);box-shadow:0 8px 24px #0003}
+.dashboard-section-tabs{display:flex;align-items:center;justify-content:center;gap:5px}
+.dashboard-section-tabs button{min-width:112px;padding:10px 19px;border:1px solid transparent;border-radius:8px;background:transparent;color:#9aabb0;font-size:11px;font-weight:650;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.dashboard-section-tabs button:hover{background:#142a29;color:#bdebd7}
+.dashboard-section-tabs button.active{border-color:#326b57;background:linear-gradient(135deg,#173b31,#102821);color:#79e8b9;box-shadow:inset 0 0 18px #4dd69a0d}
+.dashboard-menu-toggle{display:none}
+.dashboard-tab-analysis .welcome,.dashboard-tab-analysis .stats-grid,.dashboard-tab-analysis #event-intelligence,.dashboard-tab-analysis #markets,.dashboard-tab-analysis #portfolio,.dashboard-tab-analysis #alerts,.dashboard-tab-analysis #news{display:none!important}
+.dashboard-tab-news .welcome,.dashboard-tab-news .stats-grid,.dashboard-tab-news #event-intelligence,.dashboard-tab-news #markets,.dashboard-tab-news #technical,.dashboard-tab-news #sentiment,.dashboard-tab-news #portfolio,.dashboard-tab-news #alerts,.dashboard-tab-news #intelligence{display:none!important}
+.dashboard-tab-portfolio .welcome,.dashboard-tab-portfolio .stats-grid,.dashboard-tab-portfolio #event-intelligence,.dashboard-tab-portfolio #markets,.dashboard-tab-portfolio #technical,.dashboard-tab-portfolio #sentiment,.dashboard-tab-portfolio #news,.dashboard-tab-portfolio #intelligence{display:none!important}
+.dashboard-tab-market #technical,.dashboard-tab-market #sentiment,.dashboard-tab-market #portfolio,.dashboard-tab-market #alerts,.dashboard-tab-market #news,.dashboard-tab-market #intelligence{display:none!important}
+.dashboard-tab-market #event-intelligence,.dashboard-tab-analysis #technical,.dashboard-tab-analysis #sentiment,.dashboard-tab-analysis #intelligence,.dashboard-tab-news #news,.dashboard-tab-portfolio #portfolio,.dashboard-tab-portfolio #alerts{display:block}
+.dashboard-tab-market #markets{display:grid}
+.dashboard-tab-market .stats-grid{display:grid}
+@media(max-width:760px){
+ .dashboard-tabbar{top:65px;display:block;padding:6px;margin-bottom:17px}
+ .dashboard-menu-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid #2b4546;border-radius:8px;background:#10201f;color:#8ce5bc;font-size:11px;font-weight:700}
+ .dashboard-menu-icon{font-size:15px}.dashboard-menu-chevron{margin-left:auto;font-size:16px}
+ .dashboard-section-tabs{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px 2px 2px}
+ .dashboard-section-tabs.is-open{display:grid}
+ .dashboard-section-tabs button{min-width:0;width:100%;padding:12px 8px;text-align:center;background:#0d171e;border-color:#263b40}
+}
