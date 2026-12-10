@@ -15,7 +15,7 @@ The full application package is provided in the repository's downloadable releas
 - Publisher RSS headlines.
 - Multi-agent market analysis using Groq: Market, News, Risk, Scenario and Coordinator roles.
 - A small keyword-based retrieval knowledge base for the AI assistant.
-- Optional Supabase authentication and cloud workspace persistence.
+- Optional Supabase authentication and cloud workspace persistence across devices (portfolio, alerts, selected asset, recent activity and AI question history).
 - Server-side API routes keep the Groq key out of browser code.
 
 ## Requirements
@@ -52,7 +52,7 @@ Never commit `.env.local` or expose `GROQ_API_KEY` in a `NEXT_PUBLIC_` variable.
 1. Create a Supabase project.
 2. In **Project Settings → API**, copy the Project URL and publishable key.
 3. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to Vercel Environment Variables, then redeploy.
-4. In **SQL Editor**, run the complete `supabase/schema.sql` script. It creates the `user_workspace` table and row-level security policies so each signed-in user can access only their own portfolio and alerts.
+4. In **SQL Editor**, run the complete `supabase/schema.sql` script. It creates or upgrades the `user_workspace` table and row-level security policies so each signed-in user can access only their own portfolio, alerts, selected asset and activity history.
 5. In **Authentication → Providers**, enable **Email** and **Google**.
 6. For Google, create a Google OAuth Web application in Google Cloud Console. Add the Supabase OAuth callback URL shown in the Supabase Google provider settings to the Google client Authorized redirect URIs, then paste the Google Client ID and Client Secret into Supabase.
 7. In **Authentication → URL Configuration**, set the Site URL to `https://crypto-sentinel-4xsc.vercel.app` and add that URL plus `http://localhost:3000` to the allowed redirect URLs.
