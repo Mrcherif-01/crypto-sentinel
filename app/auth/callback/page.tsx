@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const params = useSearchParams();
   const [message, setMessage] = useState("Verifying your account…");
 
   useEffect(() => {
@@ -17,7 +16,7 @@ export default function AuthCallbackPage() {
         return;
       }
 
-      const code = params.get("code");
+      const code = new URLSearchParams(window.location.search).get("code");
       if (code) {
         const { error } = await supabase.auth.exchangeCodeForSession(code);
         if (error) {
@@ -43,7 +42,7 @@ export default function AuthCallbackPage() {
       if (active) setMessage("Authentication could not be completed. Please try signing in again.");
     });
     return () => { active = false; };
-  }, [params, router]);
+  }, [router]);
 
   return (
     <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#070b12", color: "#e8eef8", padding: 24 }}>
