@@ -93,7 +93,8 @@ export default function Home() {
   const [briefTab,setBriefTab] = useState<"overview"|"signals"|"portfolio"|"scenarios">("overview");
   const [briefBusy,setBriefBusy] = useState(false);
   const [briefError,setBriefError] = useState("");
-  const [activeSection,setActiveSection] = useState("overview");
+  const [activeTab,setActiveTab] = useState<"market"|"analysis"|"news"|"portfolio">("market");
+  const [mobileMenuOpen,setMobileMenuOpen] = useState(false);
 
 
   const refresh = useCallback(async () => {
@@ -108,24 +109,6 @@ export default function Home() {
   },[]);
 
   useEffect(() => { refresh(); const id=setInterval(refresh,20000); return ()=>clearInterval(id); },[refresh]);
-  useEffect(() => {
-    const ids = ["overview","event-intelligence","markets","technical","sentiment","portfolio","alerts","news","intelligence"];
-    const updateActive = () => {
-      const marker = 150;
-      let current = ids[0];
-      for (const id of ids) {
-        const section = document.getElementById(id);
-        if (section && section.getBoundingClientRect().top <= marker) current = id;
-      }
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) current = ids[ids.length - 1];
-      setActiveSection(current);
-    };
-    updateActive();
-    window.addEventListener("scroll", updateActive, {passive:true});
-    window.addEventListener("resize", updateActive);
-    return () => { window.removeEventListener("scroll",updateActive); window.removeEventListener("resize",updateActive); };
-  }, []);
-
   useEffect(() => {
     let active=true; setCandles([]);
     fetch("/api/klines?symbol="+encodeURIComponent(selected),{cache:"no-store"})
@@ -294,21 +277,15 @@ export default function Home() {
         </div>
       </div>
     </section>
-    <aside className="sidebar">
-      <a className="brand" href="#"><span className="brand-mark"><ShieldCheck size={22}/></span><span>CRYPTO<span className="brand-accent">SENTINEL</span><small>MARKET INTELLIGENCE</small></span></a>
-      <div className="nav-label">WORKSPACE</div>
-            <a className={"nav-item "+(activeSection==="overview"?"active":"")} href="#overview" onClick={()=>setActiveSection("overview")}><Activity size={17}/> Overview</a>
-      <a className={"nav-item "+(activeSection==="event-intelligence"?"active":"")} href="#event-intelligence" onClick={()=>setActiveSection("event-intelligence")}><Activity size={17}/> Event intelligence</a>
-      <a className={"nav-item "+(activeSection==="markets"?"active":"")} href="#markets" onClick={()=>setActiveSection("markets")}><TrendingUp size={17}/> Markets</a>
-      <a className={"nav-item "+(activeSection==="technical"?"active":"")} href="#technical" onClick={()=>setActiveSection("technical")}><TrendingUp size={17}/> Technical analysis</a>
-      <a className={"nav-item "+(activeSection==="sentiment"?"active":"")} href="#sentiment" onClick={()=>setActiveSection("sentiment")}><Newspaper size={17}/> Sentiment</a>
-      <a className={"nav-item "+(activeSection==="portfolio"?"active":"")} href="#portfolio" onClick={()=>setActiveSection("portfolio")}><ShieldCheck size={17}/> Portfolio overview</a>
-      <Link className="nav-item" href="/portfolio"><Wallet size={17}/> My assets</Link>
-      <a className={"nav-item "+(activeSection==="alerts"?"active":"")} href="#alerts" onClick={()=>setActiveSection("alerts")}><Activity size={17}/> Alerts</a>
-      <a className={"nav-item "+(activeSection==="news"?"active":"")} href="#news" onClick={()=>setActiveSection("news")}><Newspaper size={17}/> News & insights</a>
-      <a className={"nav-item "+(activeSection==="intelligence"?"active":"")} href="#intelligence" onClick={()=>setActiveSection("intelligence")}><BrainCircuit size={17}/> Intelligence tools</a>
-    </aside>
-    <section className="main">
+    <section className={"main dashboard-tab-"+activeTab}>
+      <div className="dashboard-tabbar">
+        <button type="button" className="dashboard-menu-toggle" aria-expanded={mobileMenuOpen} aria-controls="dashboard-section-tabs" onClick={()=>setMobileMenuOpen(open=>!open)}>
+          <span className="dashboard-menu-icon">{mobileMenuOpen?"×":"☰"}</span> Sections <span className="dashboard-menu-chevron">⌄</span>
+        </button>
+        <nav id="dashboard-section-tabs" className={"dashboard-section-tabs "+(mobileMenuOpen?"is-open":"")} aria-label="Dashboard sections">
+          {([{id:"market",label:"Market"},{id:"analysis",label:"Analysis"},{id:"news",label:"News"},{id:"portfolio",label:"Portfolio"}] as const).map(tab=><button type="button" key={tab.id} className={activeTab===tab.id?"active":""} aria-pressed={activeTab===tab.id} onClick={()=>{setActiveTab(tab.id);setMobileMenuOpen(false);}}>{tab.label}</button>)}
+        </nav>
+      </div>
       <header className="topbar"><div><div className="eyebrow">LIVE — MARKET OVERVIEW</div><h1>Market overview</h1></div><div className="top-actions"><span className="live-pill"><i/> LIVE DATA</span><button className="icon-button" onClick={refresh} aria-label="Refresh"><RefreshCw size={17}/></button>{session?<button className="account-button" onClick={()=>setAuthOpen(true)}><UserRound size={15}/>{session.user.email?.split("@")[0]||"Account"}</button>:<button className="account-button" onClick={()=>{setAuthOpen(true);setAuthMessage("");}}><UserRound size={15}/> Sign in</button>}</div></header>
       {error&&<div className="notice">Market data connection issue: {error}. Retrying automatically.</div>}
       <section className="welcome" id="overview"><div><div className="eyebrow">YOUR MARKET, DECODED</div><h2>See the signal.<br/><span>Understand the risk.</span></h2><p>Real-time market intelligence with AI-assisted analysis, risk context and market-moving headlines.</p></div><div className="welcome-art"><div className="orb orb-one"/><div className="orb orb-two"/><div className="orb-core"><ShieldCheck size={42}/></div><div className="orbit-ring"/></div></section>
@@ -348,7 +325,7 @@ export default function Home() {
 
 
       <section className="module-section" id="technical">
-        <div className="section-heading"><div><div className="eyebrow">ROLE 02 · TECHNICAL ANALYSIS</div><h2>Technical signal desk</h2><p>Indicators calculated from the selected asset's hourly candles.</p></div><span className="tv-label">{candles.length} CANDLES</span></div>
+        <div className="section-heading"><div><div className="eyebrow">TECHNICAL ANALYSIS</div><h2>Technical signal desk</h2><p>Indicators calculated from the selected asset's hourly candles.</p></div><span className="tv-label">{candles.length} CANDLES</span></div>
         <div className="indicator-grid">
           <div className="panel indicator-card"><span>RSI (14)</span><b>{currentRsi===null?"—":currentRsi.toFixed(1)}</b><small>{currentRsi===null?"Insufficient history":currentRsi>70?"Potentially overbought":currentRsi<30?"Potentially oversold":"Mid-range momentum"}</small></div>
           <div className="panel indicator-card"><span>MACD (12, 26)</span><b>{macd===null?"—":money(macd)}</b><small>{macd===null?"Insufficient history":macd>=0?"12 EMA above 26 EMA":"12 EMA below 26 EMA"}</small></div>
@@ -358,7 +335,7 @@ export default function Home() {
         <div className="panel technical-chart"><div className="panel-head"><h3>{shortName(selected)} technical history</h3><span className="tiny-live">BINANCE · 1H</span></div><div className="chart-wrap">{candles.length?<ResponsiveContainer width="100%" height="100%"><AreaChart data={candles}><CartesianGrid stroke="#202b37" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="time" tick={{fill:"#718094",fontSize:10}} axisLine={false} tickLine={false}/><YAxis domain={["auto","auto"]} orientation="right" tick={{fill:"#718094",fontSize:10}} axisLine={false} tickLine={false}/><Tooltip contentStyle={{background:"#101923",border:"1px solid #293747"}} formatter={(v:any)=>money(Number(v))}/><Area type="monotone" dataKey="price" stroke="#62e6b5" fill="#62e6b522" dot={false}/></AreaChart></ResponsiveContainer>:<div className="chart-empty">Waiting for candle history…</div>}</div><p className="pulse-note">Indicators are descriptive, not standalone buy or sell recommendations.</p></div>
       </section>
       <section className="module-section" id="sentiment">
-        <div className="section-heading"><div><div className="eyebrow">ROLE 03 · NEWS & SENTIMENT INTELLIGENCE</div><h2>News sentiment monitor</h2><p>Scan the latest headlines, narrow by sentiment and inspect the publisher before opening a story.</p></div><span className="news-count">{news.length} STORIES ANALYZED</span></div>
+        <div className="section-heading"><div><div className="eyebrow">NEWS & SENTIMENT INTELLIGENCE</div><h2>News sentiment monitor</h2><p>Scan the latest headlines, narrow by sentiment and inspect the publisher before opening a story.</p></div><span className="news-count">{news.length} STORIES ANALYZED</span></div>
         <div className="sentiment-overview">
           <div className="panel sentiment-stat sentiment-positive"><span><i/> POSITIVE SIGNALS</span><b>{sentimentCounts.positive}</b><small>Potentially favorable language</small></div>
           <div className="panel sentiment-stat sentiment-neutral"><span><i/> NEUTRAL SIGNALS</span><b>{sentimentCounts.neutral}</b><small>Informational or mixed language</small></div>
@@ -381,7 +358,7 @@ export default function Home() {
         </div>
       </section>
       <section className="module-section portfolio-workspace" id="portfolio">
-        <div className="section-heading portfolio-section-heading"><div><div className="eyebrow">ROLE 05 · PORTFOLIO & RISK</div><h2>Your portfolio, clearly in view.</h2><p>Track live holdings, understand performance and spot concentration risk before it becomes a problem.</p></div><span className="portfolio-save-state"><i/>{session?"PERSONAL CLOUD WORKSPACE":"BROWSER WORKSPACE"}</span></div>
+        <div className="section-heading portfolio-section-heading"><div><div className="eyebrow">PORTFOLIO & RISK</div><h2>Your portfolio, clearly in view.</h2><p>Track live holdings, understand performance and spot concentration risk before it becomes a problem.</p></div><span className="portfolio-save-state"><i/>{session?"PERSONAL CLOUD WORKSPACE":"BROWSER WORKSPACE"}</span></div>
         <div className="portfolio-overview">
           <div className="panel portfolio-total-card"><div className="portfolio-card-top"><span>ESTIMATED PORTFOLIO VALUE</span><span className="portfolio-icon"><Activity size={16}/></span></div><strong>{money(portfolioValue)}</strong><small>Based on latest available market prices</small></div>
           <div className="panel portfolio-pnl-card"><div className="portfolio-card-top"><span>UNREALIZED PROFIT / LOSS</span><span className="portfolio-icon"><TrendingUp size={16}/></span></div><strong className={portfolioPnl>=0?"positive":"negative"}>{portfolioPnl>=0?"+":""}{money(portfolioPnl)}</strong><small>{portfolioCostValue>0?((portfolioPnl/portfolioCostValue)*100).toFixed(2)+"% against recorded entry cost":"Add holdings to calculate performance"}</small></div>
@@ -401,13 +378,13 @@ export default function Home() {
         </div>
       </section>
       <section className="module-section" id="alerts">
-        <div className="section-heading"><div><div className="eyebrow">ROLE 06 · SMART ALERTS</div><h2>Intelligent alert center</h2><p>Price conditions are checked on each market refresh while the dashboard is open. Alerts persist in this browser.</p></div></div>
+        <div className="section-heading"><div><div className="eyebrow">SMART ALERTS</div><h2>Intelligent alert center</h2><p>Price conditions are checked on each market refresh while the dashboard is open. Alerts persist in this browser.</p></div></div>
         <div className="panel alert-builder"><label>Asset<select value={alertSymbol} onChange={e=>setAlertSymbol(e.target.value)}>{["BTCUSDT","ETHUSDT","SOLUSDT","BNBUSDT","XRPUSDT","ADAUSDT"].map(s=><option key={s} value={s}>{shortName(s)}</option>)}</select></label><label>Condition<select value={alertDirection} onChange={e=>setAlertDirection(e.target.value as "above"|"below")}><option value="above">Price rises above</option><option value="below">Price falls below</option></select></label><label>Target price (USD)<input type="number" min="0" step="any" value={alertPrice} onChange={e=>setAlertPrice(e.target.value)} placeholder="Target price"/></label><button className="primary-button" onClick={addAlert}>Create alert</button></div>
         <div className="panel"><div className="panel-head"><h3>Configured alerts</h3><span className="news-count">{alerts.length} total</span></div>{alerts.length?alerts.map(a=><div className="alert-row" key={a.id}><span className={"sentiment-tag "+(a.triggered?"positive":"neutral")}>{a.triggered?"Triggered":a.active?"Active":"Paused"}</span><b>{shortName(a.symbol)}</b><span>{a.direction==="above"?"Above":"Below"} {money(a.price)}</span><button onClick={()=>setAlerts(old=>old.filter(x=>x.id!==a.id))}>Delete</button></div>):<p className="muted">No alerts configured yet.</p>}{alertEvents.length>0&&<div className="alert-events"><b>Recent triggers</b>{alertEvents.map((e,i)=><p key={i}>{e}</p>)}</div>}</div>
       </section>
       <section className="news-workspace news-redesign" id="news">
         <div className="news-redesign-heading">
-          <div><div className="eyebrow">09 · NEWS & INSIGHTS</div><h2>News & Market Intelligence</h2><p>Curated crypto news, live market context and key movers.</p></div>
+          <div><div className="eyebrow">NEWS & INSIGHTS</div><h2>News & Market Intelligence</h2><p>Curated crypto news, live market context and key movers.</p></div>
           <span className="live-pill"><i/> LIVE FEEDS</span>
         </div>
         <div className="news-redesign-filters">
