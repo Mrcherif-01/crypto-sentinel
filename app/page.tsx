@@ -95,6 +95,15 @@ export default function Home() {
   const [briefError,setBriefError] = useState("");
   const [activeTab,setActiveTab] = useState<"market"|"analysis"|"news"|"portfolio">("market");
   const [mobileMenuOpen,setMobileMenuOpen] = useState(false);
+  const [activityHistory,setActivityHistory] = useState<{id:string;type:string;detail:string;createdAt:string}[]>([]);
+  const [aiHistory,setAiHistory] = useState<{question:string;answer:string;createdAt:string}[]>([]);
+  const [historyOpen,setHistoryOpen] = useState(false);
+  const selectedInitialized = useRef(false);
+  const recordActivity = useCallback((type:string,detail:string) => {
+    const entry={id:crypto.randomUUID(),type,detail,createdAt:new Date().toISOString()};
+    setActivityHistory(current=>[entry,...current].slice(0,100));
+    if(!session?.user?.id){try{const old=JSON.parse(localStorage.getItem("cs-activity-v1:guest")||"[]");localStorage.setItem("cs-activity-v1:guest",JSON.stringify([entry,...old].slice(0,100)));}catch{}}
+  },[session?.user?.id]);
 
 
   const refresh = useCallback(async () => {
@@ -139,17 +148,34 @@ export default function Home() {
   useEffect(() => {
     let cancelled=false;
     async function loadWorkspace(){
-      setWorkspaceReady(false);
-      setPortfolio([]);
-      setAlerts([]);
+      setWorkspaceReady(false);setPortfolio([]);setAlerts([]);setActivityHistory([]);setAiHistory([]);
       if(session?.user?.id && supabase){
-        const {data,error}=await supabase.from("user_workspace").select("portfolio,alerts").eq("user_id",session.user.id).maybeSingle();
+        const {data,error}=await supabase.from("user_workspace").select("portfolio,alerts,selected_asset,activity_history,ai_history").eq("user_id",session.user.id).maybeSingle();
         if(cancelled)return;
-        if(!error&&data){setPortfolio(Array.isArray(data.portfolio)?data.portfolio:[]);setAlerts(Array.isArray(data.alerts)?data.alerts:[]);}
-        else if(error)setAuthMessage("Cloud workspace is not ready. Run supabase/schema.sql in your Supabase SQL Editor.");
+        if(!error&&data){
+          setPortfolio(Array.isArray(data.portfolio)?data.portfolio:[]);
+          setAlerts(Array.isArray(data.alerts)?data.alerts:[]);
+          setActivityHistory(Array.isArray(data.activity_history)?data.activity_history:[]);
+          setAiHistory(Array.isArray(data.ai_history)?data.ai_history:[]);
+          if(typeof data.selected_asset==="string"&&data.selected_asset)setSelected(data.selected_asset);
+        }else if(!error&&!data){
+          try{
+            const savedPortfolio=JSON.parse(localStorage.getItem("cs-portfolio-v1:guest")||"[]");
+            const savedAlerts=JSON.parse(localStorage.getItem("cs-alerts-v1:guest")||"[]");
+            const savedActivity=JSON.parse(localStorage.getItem("cs-activity-v1:guest")||"[]");
+            const initial={user_id:session.user.id,portfolio:Array.isArray(savedPortfolio)?savedPortfolio:[],alerts:Array.isArray(savedAlerts)?savedAlerts:[],selected_asset:selected,activity_history:Array.isArray(savedActivity)?savedActivity:[],ai_history:[],updated_at:new Date().toISOString()};
+            const {error:saveError}=await supabase.from("user_workspace").upsert(initial,{onConflict:"user_id"});
+            if(cancelled)return;
+            if(!saveError){setPortfolio(initial.portfolio);setAlerts(initial.alerts);setActivityHistory(initial.activity_history);setAuthMessage("Your local workspace has been transferred to your cloud account.");}
+            else setAuthMessage("Could not migrate your local workspace. Check the Supabase schema and RLS policies.");
+          }catch{setAuthMessage("Could not read the local workspace for migration.");}
+        }else if(error)setAuthMessage("Cloud workspace is not ready. Run the updated supabase/schema.sql in your Supabase SQL Editor.");
         setWorkspaceReady(true);
       }else{
-        try{const savedPortfolio=localStorage.getItem("cs-portfolio-v1:guest");const savedAlerts=localStorage.getItem("cs-alerts-v1:guest");if(savedPortfolio)setPortfolio(JSON.parse(savedPortfolio));if(savedAlerts)setAlerts(JSON.parse(savedAlerts));}catch{}
+        try{
+          const savedPortfolio=localStorage.getItem("cs-portfolio-v1:guest"),savedAlerts=localStorage.getItem("cs-alerts-v1:guest"),savedActivity=localStorage.getItem("cs-activity-v1:guest");
+          if(savedPortfolio)setPortfolio(JSON.parse(savedPortfolio));if(savedAlerts)setAlerts(JSON.parse(savedAlerts));if(savedActivity)setActivityHistory(JSON.parse(savedActivity));
+        }catch{}
         setWorkspaceReady(true);
       }
     }
@@ -161,11 +187,11 @@ export default function Home() {
     if(session?.user?.id && supabase){
       const client=supabase;
       const userId=session.user.id;
-      const timer=setTimeout(()=>{client.from("user_workspace").upsert({user_id:userId,portfolio,alerts,updated_at:new Date().toISOString()},{onConflict:"user_id"}).then(({error})=>{if(error)setAuthMessage("Could not sync your workspace. Check the Supabase table and RLS policies.");});},500);
+      const timer=setTimeout(()=>{client.from("user_workspace").upsert({user_id:userId,portfolio,alerts,selected_asset:selected,activity_history:activityHistory,ai_history:aiHistory,updated_at:new Date().toISOString()},{onConflict:"user_id"}).then(({error})=>{if(error)setAuthMessage("Could not sync your workspace. Check the Supabase table and RLS policies.");});},500);
       return ()=>clearTimeout(timer);
     }
-    if(!session){localStorage.setItem("cs-portfolio-v1:guest",JSON.stringify(portfolio));localStorage.setItem("cs-alerts-v1:guest",JSON.stringify(alerts));}
-  },[portfolio,alerts,session?.user?.id,workspaceReady]);
+    if(!session){localStorage.setItem("cs-portfolio-v1:guest",JSON.stringify(portfolio));localStorage.setItem("cs-alerts-v1:guest",JSON.stringify(alerts));localStorage.setItem("cs-activity-v1:guest",JSON.stringify(activityHistory));}
+  },[portfolio,alerts,selected,activityHistory,aiHistory,session?.user?.id,workspaceReady]);
   useEffect(()=>{
     if(!assets.length)return;
     setAlerts(current=>current.map(alert=>{
