@@ -147,7 +147,7 @@ export default function Home() {
     supabase.auth.getSession().then(({ data, error }) => {
       if (!mounted) return;
       if (error) setAuthMessage("Could not restore your session. Please sign in again.");
-      setSession(current => current ?? data.session);
+      setSession((current: typeof data.session) => current ?? data.session);
     }).catch(() => {
       if (mounted) setAuthMessage("Could not restore your session. Please refresh and sign in again.");
     });
