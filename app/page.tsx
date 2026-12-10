@@ -394,6 +394,12 @@ export default function Home() {
                 <div className="news-compact-copy"><div className="news-card-meta"><span>{n.source}</span><span>{n.publishedAt?new Date(n.publishedAt).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"Latest"}</span></div><h4>{n.title}</h4>{n.description&&<p>{n.description}</p>}<span className="news-read-link">Read story <ExternalLink size={11}/></span></div>
               </a>)}</div>
             </>:<div className="news-empty">No headlines available for this feed yet. Try another source or check back shortly.</div>}
+            {visibleNews.length>4&&<section className="news-more-panel">
+              <div className="news-more-heading"><div><div className="eyebrow">KEEP UP WITH THE MARKET</div><h3>More headlines</h3></div><span>{Math.min(visibleNews.length-4,6)} MORE STORIES</span></div>
+              <div className="news-more-list">{visibleNews.slice(4,10).map((n,i)=><a className="news-more-item" key={n.link+i} href={n.link} target="_blank" rel="noreferrer">
+                <span className="news-more-index">{String(i+1).padStart(2,"0")}</span><span className="news-more-copy"><b>{n.title}</b><small>{n.source} · {n.publishedAt?new Date(n.publishedAt).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"Latest"}</small></span><ExternalLink size={13}/>
+              </a>)}</div>
+            </section>}
             <div className="news-bottom-line"><span>Aggregated from external crypto publishers · Headlines may be delayed.</span><a href="https://www.tradingview.com/markets/cryptocurrencies/news/" target="_blank" rel="noreferrer">Explore global coverage <ArrowUpRight size={12}/></a></div>
           </div>
           <aside className="news-market-sidebar">
