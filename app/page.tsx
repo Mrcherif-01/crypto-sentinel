@@ -136,15 +136,29 @@ export default function Home() {
   },[selected]);
 
   useEffect(() => {
-    if(!supabase)return;
-    supabase.auth.getSession().then(({data})=>setSession(data.session));
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,nextSession)=>{setSession(nextSession);setWorkspaceReady(false);});
-    return ()=>subscription.unsubscribe();
-  },[]);
+    if(!supabase) return;
+    let mounted = true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!mounted) return;
+      setSession(nextSession);
+      setWorkspaceReady(false);
+      setAuthMessage("");
+    });
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!mounted) return;
+      if (error) setAuthMessage("Could not restore your session. Please sign in again.");
+      setSession(current => current ?? data.session);
+    }).catch(() => {
+      if (mounted) setAuthMessage("Could not restore your session. Please refresh and sign in again.");
+    });
+    return () => { mounted = false; subscription.unsubscribe(); };
+  }, []);
   useEffect(() => {
     let cancelled=false;
     async function loadWorkspace(){
       setWorkspaceReady(false);
+      setPortfolio([]);
+      setAlerts([]);
       if(session?.user?.id && supabase){
         const {data,error}=await supabase.from("user_workspace").select("portfolio,alerts").eq("user_id",session.user.id).maybeSingle();
         if(cancelled)return;
@@ -234,7 +248,7 @@ export default function Home() {
     setAuthBusy(true);setAuthMessage("");
     try{
       if(authMode==="signup"){
-        const {data,error}=await supabase.auth.signUp({email:authEmail,password:authPassword,options:{emailRedirectTo:window.location.origin}});
+        const {data,error}=await supabase.auth.signUp({email:authEmail,password:authPassword,options:{emailRedirectTo:window.location.origin+"/auth/callback"}});
         if(error)throw error;
         if(!data.session)setAuthMessage("Account created. Check your email to confirm your address, then sign in.");
         else{setAuthOpen(false);setAuthPassword("");}
@@ -248,7 +262,7 @@ export default function Home() {
   }
   async function signInGoogle(){
     if(!supabase){setAuthMessage("Authentication is not configured. Add Supabase URL and publishable key in Vercel.");return;}
-    const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin}});
+    const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/auth/callback"}});
     if(error)setAuthMessage(error.message);
   }
   async function signOut(){if(supabase)await supabase.auth.signOut();setAuthOpen(false);}
