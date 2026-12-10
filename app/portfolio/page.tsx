@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import SiteNav from "@/components/SiteNav";
 import { Activity, ArrowLeft, Plus, Pencil, Trash2, Wallet, ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
