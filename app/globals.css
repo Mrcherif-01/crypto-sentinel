@@ -623,3 +623,25 @@
 @media(max-width:1100px){.about-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about-hero{grid-template-columns:1fr 1fr}.about-hero h1{font-size:clamp(39px,5vw,60px)}}
 @media(max-width:760px){.site-nav{height:auto;min-height:60px;padding:10px 12px;flex-wrap:wrap;gap:8px}.site-nav nav{order:3;width:100%;justify-content:flex-start;overflow-x:auto}.site-nav nav a{white-space:nowrap;padding:8px 10px}.site-nav-cta{margin-left:auto}.main{padding-top:12px}.about-shell{padding:10px 14px 28px}.about-hero{grid-template-columns:1fr;padding:34px 0 28px;min-height:0}.about-hero-visual{grid-row:1}.about-hero-visual img{width:100%;margin:0}.about-hero h1{font-size:43px;letter-spacing:-2px}.about-proof{gap:16px}.about-manifesto{grid-template-columns:1fr;gap:10px;padding:30px 0}.about-feature-section,.about-product-showcase,.about-video-section,.about-architecture{padding-top:45px}.about-feature-grid{grid-template-columns:1fr 1fr}.about-mockup-grid{grid-template-columns:1fr}.mockup-phone{max-width:230px;width:100%}.about-video-grid{grid-template-columns:1fr}.about-flow{align-items:stretch;flex-direction:column}.about-flow>i{transform:rotate(90deg);align-self:center}.about-section-head{align-items:flex-start;flex-direction:column}.about-footer{flex-direction:column}}
 @media(max-width:460px){.site-nav-brand{font-size:9px}.site-nav-cta{font-size:8px;padding:8px}.about-feature-grid{grid-template-columns:1fr}.mockup-body{grid-template-columns:65px 1fr;padding:7px;gap:7px}.mockup-stats{gap:4px}.mockup-stats>div{padding:6px}.mockup-stats b{font-size:10px}.mockup-chart{height:120px}.mockup-sidebar{font-size:6px;gap:15px}.about-hero h1{font-size:38px}}
+
+
+/* Live cryptocurrency market ticker */
+.market-ticker{height:54px;display:flex;align-items:center;gap:0;margin:-12px 0 22px;overflow:hidden;border:1px solid #25343d;border-radius:10px;background:linear-gradient(90deg,#0b1219,#0a1016 55%,#0b1219);box-shadow:0 8px 24px #0003}
+.market-ticker-label{position:relative;z-index:2;flex:none;height:100%;display:flex;align-items:center;gap:8px;padding:0 16px;border-right:1px solid #293740;background:#0d171e;color:#8fa3a9;font:8px 'DM Mono',monospace;letter-spacing:1px;white-space:nowrap}
+.ticker-live-dot{width:7px;height:7px;border-radius:50%;background:#54dda5;box-shadow:0 0 10px #54dda5;animation:tickerPulse 1.8s ease-in-out infinite}
+.market-ticker-window{min-width:0;flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
+.market-ticker-track{width:max-content;display:flex;animation:marketTickerScroll 48s linear infinite}
+.market-ticker:hover .market-ticker-track{animation-play-state:paused}
+.market-ticker-group{display:flex;align-items:center;flex:none}
+.market-ticker-item{height:54px;min-width:176px;display:flex;align-items:center;gap:9px;padding:0 15px;border:0;border-right:1px solid #26343d;background:transparent;color:#dbe5e8;cursor:pointer;white-space:nowrap;transition:background .2s}
+.market-ticker-item:hover{background:#14252a}
+.ticker-coin{width:25px;height:25px;display:grid;place-items:center;flex:none;border:1px solid #35504b;border-radius:50%;background:#152c2b;color:#83e7bd;font-size:11px;font-weight:800}
+.ticker-eth{background:#222b42;color:#b5c7ff;border-color:#46516e}.ticker-sol{background:#28243d;color:#c7a9ff;border-color:#51446d}.ticker-bnb{background:#39301c;color:#f5ce70;border-color:#68552a}.ticker-xrp{background:#202a31;color:#d9e7ed;border-color:#3a4b54}
+.market-ticker-item>b{font-size:10px;letter-spacing:.2px}
+.ticker-price{color:#aebdc3;font:10px 'DM Mono',monospace}
+.market-ticker-item strong{font:9px 'DM Mono',monospace}
+.ticker-loading{padding:0 20px;color:#91a2a8;font:10px 'DM Mono',monospace}
+@keyframes marketTickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes tickerPulse{0%,100%{opacity:1}50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.market-ticker-track,.ticker-live-dot{animation:none}.market-ticker-window{overflow-x:auto}.market-ticker-track{transform:none}}
+@media(max-width:760px){.market-ticker{margin:-6px 0 15px;height:49px}.market-ticker-label{padding:0 10px;font-size:7px}.market-ticker-item{height:49px;min-width:155px;gap:7px;padding:0 11px}.ticker-coin{width:22px;height:22px}.ticker-price{font-size:9px}}
