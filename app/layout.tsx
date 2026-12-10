@@ -26,14 +26,24 @@ const structuredData = {
   name: "Crypto Sentinel",
   applicationCategory: "FinanceApplication",
   operatingSystem: "Web",
-  description: "Cryptocurrency market monitoring, portfolio risk tracking and AI-assisted market intelligence."
+  url: siteUrl,
+  description: "AI-assisted cryptocurrency market monitoring, portfolio tracking, risk analysis and market intelligence.",
+  featureList: [
+    "Live cryptocurrency market data and price charts",
+    "Watchlists, portfolio tracking and threshold alerts",
+    "Cryptocurrency market news from publisher RSS feeds",
+    "AI-assisted market, news, risk and scenario analysis",
+    "Optional Supabase authentication and cloud workspace synchronization"
+  ]
 };
+
+const structuredDataJson = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredDataJson }} />
         {children}
       </body>
     </html>
