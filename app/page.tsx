@@ -127,6 +127,8 @@ export default function Home() {
     return ()=>{active=false;};
   },[selected]);
 
+  useEffect(()=>{if(!workspaceReady)return;if(!selectedInitialized.current){selectedInitialized.current=true;return;}recordActivity("market","Viewed "+shortName(selected));},[selected,workspaceReady,recordActivity]);
+
   useEffect(() => {
     if(!supabase) return;
     let mounted = true;
