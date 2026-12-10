@@ -1,4 +1,5 @@
 # Crypto Sentinel
+It's available here : https://crypto-sentinel-4xsc.vercel.app/
 
 AI-assisted cryptocurrency market monitoring built with Next.js, Binance public market data, publisher RSS feeds and Groq.
 
