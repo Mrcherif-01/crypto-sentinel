@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Crypto Sentinel — Market Intelligence",
   description: "Live cryptocurrency market monitoring, portfolio risk tracking and AI-powered market intelligence.",
   applicationName: "Crypto Sentinel",
+  icons: { icon: "/icon.svg", shortcut: "/icon.svg", apple: "/icon.svg" },
   alternates: { canonical: "/" },
   openGraph: {
     title: "Crypto Sentinel — Market Intelligence",
