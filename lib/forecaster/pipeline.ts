@@ -14,6 +14,7 @@ import { computeFeatures, featuresToText } from "./features";
 import { askModels, buildPrompt, combine, synthesize, type Forecast } from "./forecast";
 import { computeIndicators } from "./indicators";
 import { providerLLM, type LLM } from "./llm";
+import { recordForecast } from "../track/record";
 
 export type Step = "prices" | "company" | "history" | "ais" | "writeup";
 
@@ -34,6 +35,8 @@ export interface RunOptions {
   /** Lets slow background work (history summary) finish after the response, e.g. Next.js `after`. */
   onBackground?: (job: Promise<unknown>) => void;
   budget?: Partial<typeof BUDGET>;
+  /** Who asked: a visitor, or the daily auto-forecast job. Saved with the track record. */
+  trackSource?: "auto" | "visitor";
 }
 
 export class UserError extends Error {}
@@ -183,6 +186,10 @@ export async function forecastSymbol(symbol: string, o: RunOptions): Promise<Pub
   timings.total = ms(t0);
   const result = toPublic({ ...base, synthesis, timings, headlines: headlines.filter((h) => h.link).slice(0, 6) } as Forecast);
   // Only keep forecasts where at least one AI answered; failures should be retried soon.
-  if (!demo && models.length) await writeCache("forecast", key, result, 12 * HOUR);
+  if (!demo && models.length) {
+    // Public track record: saved now, scored by the daily job once the horizon has passed.
+    result.track = await recordForecast(result, new Date(), o.trackSource ?? "visitor");
+    await writeCache("forecast", key, result, 12 * HOUR);
+  }
   return result;
 }
