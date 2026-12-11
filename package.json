@@ -2,7 +2,7 @@
   "name": "crypto-sentinel",
   "version": "1.0.0",
   "private": true,
-  "scripts": {"dev": "next dev", "build": "next build", "start": "next start", "lint": "eslint ."},
+  "scripts": {"dev": "next dev", "build": "next build", "start": "next start", "lint": "eslint .", "test": "vitest run", "typecheck": "tsc --noEmit"},
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
     "fast-xml-parser": "^5.2.5",
@@ -11,7 +11,8 @@
     "openai": "^5.20.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "recharts": "^2.15.4"
+    "recharts": "^2.15.4",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
@@ -19,6 +20,7 @@
     "@types/react-dom": "^19.1.7",
     "eslint": "^9.30.0",
     "eslint-config-next": "^15.5.7",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.7"
   }
 }

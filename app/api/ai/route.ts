@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { crossSiteRefusal, rateLimit, readJson } from "@/lib/security";
 import { getAIClient, getAIModel } from "@/lib/ai";
 import { retrieveKnowledge } from "@/lib/knowledge";
 
@@ -21,8 +22,13 @@ async function runAgent(role: string, instruction: string, context: unknown): Pr
 }
 
 export async function POST(request: Request) {
+  // Added with the stocks/forecast work: this route had no limiter, so anyone could spend the Groq quota.
+  const refused = crossSiteRefusal(request);
+  if (refused) return refused;
+  const limited = await rateLimit(request, [{ name: "ai-min", max: 6, windowS: 60 }, { name: "ai-day", max: 80, windowS: 86_400 }]);
+  if (limited) return limited;
   try {
-    const body = await request.json();
+    const body = await readJson(request, 40_000);
     const question = typeof body.question === "string" ? body.question.trim().slice(0, 2000) : "";
     if (!question) return NextResponse.json({ error: "Enter a question first." }, { status: 400 });
 

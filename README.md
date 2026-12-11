@@ -71,3 +71,43 @@ Import the repository into Vercel, keep the Next.js preset and root directory `.
 - The in-memory request limiter is best-effort per serverless instance. Add shared rate limiting and monitoring before broad public traffic.
 - Portfolio values are estimates, not brokerage or trading execution.
 - AI scenarios are informational, not personalized investment advice or guaranteed forecasts.
+
+## Stocks & AI forecast
+
+Worldwide stocks next to crypto, and one AI forecast per stock.
+
+- `/stocks`: 24 featured stocks (US, Europe, Asia and more) with live prices, plus a search bar over every listed stock (Yahoo Finance symbols such as `AAPL`, `MC.PA`, `7203.T`).
+- `/stocks/<TICKER>`: live chart and a **Forecast** button (1, 3, 6 or 12 months). Google Gemini and Groq read the stock's whole price history, its company story (Wikipedia) and 90 days of headlines, then vote up, down or stable. Every number an AI quotes is checked against the real data; invented claims are hidden. The card gives a plain-words summary, a trader view (trend, RSI, support/resistance, invalidation), a track-record check of simple rules, and each AI's answer.
+- `/welcome`: animated landing page presenting the whole platform.
+- The dashboard has a new "Stocks & AI forecast" section and the top navigation has "Stocks & forecast" and "Discover".
+
+**The AI makes an estimate. The decision is yours.** Forecasts are not financial advice; the warning is shown on every page and must be acknowledged before the first forecast.
+
+Credits: the stocks and forecast concept and design are by **Cherif**; the code was written with Claude under Cherif's direction. Details: [docs/CREDITS-STOCKS-FORECAST.md](docs/CREDITS-STOCKS-FORECAST.md).
+
+### Extra environment variables (Vercel → Project → Settings → Environment Variables)
+
+| Variable | Needed | What for |
+|---|---|---|
+| `GEMINI_API_KEY` | yes | Gemini, one of the two forecast AIs |
+| `GROQ_API_KEY` | already set | Groq, used by the crypto AI desk and the forecast |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | recommended | shared cache and rate limits across Vercel instances (free Upstash Redis) |
+| `FORECAST_DAILY_LIMIT` | optional | max new forecasts per day for the whole site (default 300) |
+| `GEMINI_MODEL`, `FORECAST_GROQ_MODELS` | optional | model lists, tried in order |
+| `LOGO_DEV_TOKEN` | optional | sharper company logos |
+
+Never put these in `NEXT_PUBLIC_` variables. `DEMO_MODE=1` (simulated data, fake AIs) is for local previews only.
+
+### How it runs on Vercel
+
+- The forecast route (`/api/forecast`) streams progress and finishes within 60 seconds (`maxDuration = 60`): 18 s per AI, slow AIs skipped, company history summaries finished in the background with `after()`.
+- Nothing is written to disk: caches and rate limits live in memory, or in Upstash when configured. A stock forecast is reused for the rest of the day by every visitor.
+- Every new API route is rate-limited per visitor and refuses cross-site POSTs; `/api/ai` and `/api/brief` got the same limits. See [docs/SECURITY-STOCKS-FORECAST.md](docs/SECURITY-STOCKS-FORECAST.md).
+
+### Tests
+
+```bash
+npm test         # Vitest: forecaster, security, API routes, safe rendering
+npm run typecheck
+npm run build
+```
