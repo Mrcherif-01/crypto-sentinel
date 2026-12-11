@@ -70,8 +70,12 @@ export function friendlyError(msg: string): string {
   if (/instead of data|address or service changed/i.test(msg)) return "service address changed or service closed";
   if (/JSON|no usable/i.test(msg)) return "the AI's answer could not be read";
   if (/fetch failed|ENOTFOUND|ECONN|network/i.test(msg)) return "network error";
-  return msg.replace(/\s+/g, " ").slice(0, 90);
+  if (/api key|apikey|token|credential/i.test(msg)) return "key rejected: check the server key";
+  return "the AI service returned an error";
 }
+
+/** Defence in depth for anything logged or stored: never let something shaped like a key through. */
+export const redactKeys = (s: string) => s.replace(/\b(AIza[0-9A-Za-z_-]{20,}|gsk_[0-9A-Za-z]{16,}|sk-[0-9A-Za-z_-]{16,}|Bearer\s+[0-9A-Za-z._~+/=-]{12,})/g, "[redacted]");
 
 export function providerLLM(p: Provider): LLM {
   const key = process.env[p.keyEnv]!;

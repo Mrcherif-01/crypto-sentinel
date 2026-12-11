@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, BookOpen, LineChart, Sparkles, Wallet } from "lucide-react";
+import { Activity, BookOpen, LineChart, Sparkles, Target, Wallet } from "lucide-react";
 
 export default function SiteNav(){
   return <header className="site-nav">
@@ -7,6 +7,7 @@ export default function SiteNav(){
     <nav aria-label="Main navigation">
       <Link href="/">Dashboard</Link>
       <Link href="/stocks"><LineChart size={14}/> Stocks & forecast</Link>
+      <Link href="/track-record"><Target size={14}/> Track record</Link>
       <Link href="/welcome"><Sparkles size={14}/> Discover</Link>
       <Link href="/about"><BookOpen size={14}/> Platform</Link>
       <Link href="/portfolio"><Wallet size={14}/> My Assets</Link>

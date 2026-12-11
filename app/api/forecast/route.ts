@@ -1,11 +1,11 @@
 // POST /api/forecast  {"symbol":"AAPL","horizon":3}
 // Streams progress as newline-delimited JSON, then the forecast. Keys stay on the server.
 import { after, NextResponse } from "next/server";
-import { HORIZONS } from "@/lib/forecaster/config";
+import { availableProviders, HORIZONS } from "@/lib/forecaster/config";
 import { incr } from "@/lib/forecaster/cache";
 import { isValidSymbol } from "@/lib/forecaster/data/yahoo";
 import { cachedForecast, forecastSymbol, UserError, type ForecastEvent } from "@/lib/forecaster/pipeline";
-import { NotFoundError } from "@/lib/forecaster/data/yahoo";
+import { fetchPriceHistory, NotFoundError } from "@/lib/forecaster/data/yahoo";
 import { isDemoMode, isDemoSymbol } from "@/lib/demo-market";
 import { BodyError, crossSiteRefusal, rateLimit, readJson } from "@/lib/security";
 
@@ -39,12 +39,20 @@ export async function POST(req: Request) {
   if (hit) return stream(async (send) => send({ type: "done", forecast: hit }));
 
   // New forecasts spend free AI quota: per-visitor limits plus a site-wide daily cap.
-  if (!demo) {
+  if (!demo && availableProviders().length) {
     const limited = await rateLimit(req, [
       { name: "fc-new-min", max: 3, windowS: 60 },
       { name: "fc-new-day", max: 25, windowS: 86_400 },
     ]);
     if (limited) return limited;
+    // Check the ticker really exists BEFORE spending the site-wide daily quota, so made-up tickers
+    // cannot use up everyone's forecasts. Prices are cached, the pipeline reuses this download.
+    try {
+      await fetchPriceHistory(symbol);
+    } catch (e) {
+      if (e instanceof NotFoundError) return NextResponse.json({ error: "No stock found for this ticker. Check the spelling and the exchange suffix (for example MC.PA for Paris)." }, { status: 404 });
+      return NextResponse.json({ error: "Stock prices are unavailable right now. Please try again in a minute." }, { status: 502 });
+    }
     const today = new Date().toISOString().slice(0, 10);
     if ((await incr("fc-global", today, 90_000)) > dailyCap()) {
       return NextResponse.json({ error: "The site reached its forecast limit for today (free AI quota). Forecasts already made today still open instantly. Please try again tomorrow." }, { status: 429 });
