@@ -1,5 +1,4 @@
 import Link from "next/link";
-import SiteNav from "@/components/SiteNav";
 import { Activity, ShieldCheck, TrendingUp, Newspaper, BrainCircuit, Wallet, BellRing, ArrowUpRight, ChartNoAxesCombined, Radar, GitBranch, CircleGauge } from "lucide-react";
 
 const features=[
@@ -14,13 +13,13 @@ const features=[
 ];
 
 export default function AboutPage(){
- return <main className="about-shell"><SiteNav/>
+ return <main className="about-shell">
   <div className="about-wrap">
    <section className="about-hero">
     <div className="about-hero-copy"><div className="about-kicker"><span/> CRYPTO MARKET INTELLIGENCE PLATFORM</div>
      <h1>See the market.<br/><em>Understand the signal.</em></h1>
      <p>Crypto Sentinel brings live market data, technical context, news signals, portfolio visibility and AI-assisted analysis into one focused workspace.</p>
-     <div className="about-hero-actions"><Link href="/">Open live dashboard <ArrowUpRight size={16}/></Link><Link href="#features" className="secondary">Explore capabilities</Link></div>
+     <div className="about-hero-actions"><Link href="/dashboard">Open live dashboard <ArrowUpRight size={16}/></Link><Link href="#features" className="secondary">Explore capabilities</Link></div>
      <div className="about-proof"><span><b>06</b> tracked spot assets</span><span><b>04</b> AI analyst roles</span><span><b>01</b> unified workspace</span></div>
     </div>
     <div className="about-hero-visual"><img src="/sentinel-platform.svg" alt="3D-inspired Crypto Sentinel dashboard and mobile portfolio illustration"/><div className="about-float-chip chip-top"><span/> LIVE MARKET CONTEXT</div><div className="about-float-chip chip-bottom">AI · RISK · SIGNALS</div></div>
@@ -31,8 +30,8 @@ export default function AboutPage(){
    </section>
    <section className="about-product-showcase"><div className="about-section-head"><div><div className="eyebrow">INSIDE THE WORKSPACE</div><h2>From raw data to usable context</h2></div><span>PRODUCT PREVIEW</span></div>
     <div className="about-mockup-grid">
-     <article className="about-mockup mockup-wide"><div className="mockup-window"><div className="mockup-top"><i/><i/><i/><span>MARKET OVERVIEW / LIVE</span></div><div className="mockup-body"><div className="mockup-sidebar"><b>CS</b><span>OVERVIEW</span><span>MARKETS</span><span>TECHNICAL</span><span>NEWS</span></div><div className="mockup-content"><div className="mockup-stats"><div><small>BTC / USD</small><b>$96,420</b><em>+2.8%</em></div><div><small>MARKET BREADTH</small><b>4 / 6</b><em>Tracked gainers</em></div><div><small>RISK MONITOR</small><b>ACTIVE</b><em>Signals detected</em></div></div><div className="mockup-chart"><div className="mockup-chart-grid"/><svg viewBox="0 0 600 150" preserveAspectRatio="none"><path d="M0 120L45 103L85 111L130 75L170 90L210 61L260 77L305 44L355 59L405 31L460 47L510 19L560 30L600 7" fill="none" stroke="#69e6b5" strokeWidth="3"/></svg></div><div className="mockup-bottom"><span>MARKET SIGNALS</span><span>PORTFOLIO RISK</span><span>AI BRIEFING</span></div></div></div></div></article>
-     <article className="about-mockup mockup-phone"><div className="phone-shell"><div className="phone-notch"/><small>MY ASSETS</small><b>Portfolio overview</b><div className="phone-value">$12,840.56</div><em>+4.26% this week</em><div className="phone-chart"><svg viewBox="0 0 180 65"><path d="M0 53L22 42L40 48L62 26L84 34L106 18L128 26L150 10L180 16" fill="none" stroke="#6ce8b5" strokeWidth="3"/></svg></div>{["BTC","ETH","SOL"].map((x,i)=><div className="phone-row" key={x}><span>{x}</span><b>{["$7,250","$3,890","$1,700"][i]}</b></div>)}</div></article>
+     <article className="about-mockup mockup-wide"><div className="mockup-window"><div className="mockup-top"><i/><i/><i/><span>MARKET OVERVIEW / LIVE</span></div><div className="mockup-body"><div className="mockup-sidebar"><b>CS</b><span>OVERVIEW</span><span>MARKETS</span><span>TECHNICAL</span><span>NEWS</span></div><div className="mockup-content"><div className="mockup-stats"><div><small>BTC / USD</small><b>$96,420</b><em>+2.8%</em></div><div><small>MARKET BREADTH</small><b>4 / 6</b><em>Tracked gainers</em></div><div><small>RISK MONITOR</small><b>ACTIVE</b><em>Signals detected</em></div></div><div className="mockup-chart"><div className="mockup-chart-grid"/><svg viewBox="0 0 600 150" preserveAspectRatio="none"><path d="M0 120L45 103L85 111L130 75L170 90L210 61L260 77L305 44L355 59L405 31L460 47L510 19L560 30L600 7" fill="none" stroke="#75da8e" strokeWidth="3"/></svg></div><div className="mockup-bottom"><span>MARKET SIGNALS</span><span>PORTFOLIO RISK</span><span>AI BRIEFING</span></div></div></div></div></article>
+     <article className="about-mockup mockup-phone"><div className="phone-shell"><div className="phone-notch"/><small>MY ASSETS</small><b>Portfolio overview</b><div className="phone-value">$12,840.56</div><em>+4.26% this week</em><div className="phone-chart"><svg viewBox="0 0 180 65"><path d="M0 53L22 42L40 48L62 26L84 34L106 18L128 26L150 10L180 16" fill="none" stroke="#79db91" strokeWidth="3"/></svg></div>{["BTC","ETH","SOL"].map((x,i)=><div className="phone-row" key={x}><span>{x}</span><b>{["$7,250","$3,890","$1,700"][i]}</b></div>)}</div></article>
     </div>
     <p className="about-caption">Illustrative interface mockups for orientation. Figures shown in these mockups are design examples, not live account balances.</p>
    </section>
@@ -42,7 +41,7 @@ export default function AboutPage(){
    </section>
    <section className="about-architecture"><div className="about-section-head"><div><div className="eyebrow">HOW THE PLATFORM WORKS</div><h2>Connected sources. Clear boundaries.</h2></div></div><div className="about-flow"><div><span>01</span><b>Market data</b><small>Binance Spot API</small></div><i>→</i><div><span>02</span><b>Context layer</b><small>Indicators · RSS · rules</small></div><i>→</i><div><span>03</span><b>Analysis</b><small>Groq multi-agent workflow</small></div><i>→</i><div><span>04</span><b>Workspace</b><small>Charts · alerts · portfolio</small></div></div></section>
    <section className="about-disclosure"><ShieldCheck size={19}/><p><b>Important boundaries</b> — Crypto Sentinel is an informational market intelligence workspace, not an exchange, broker or automated trading system. Headline sentiment and event detection use simple rules; portfolio and scenario outputs are estimates; alerts are evaluated while the app is open. AI analysis is based on context supplied to it and may be incomplete. Nothing here is investment advice.</p></section>
-   <footer className="about-footer"><span>CRYPTO SENTINEL © {new Date().getFullYear()}</span><Link href="/">Return to dashboard <ArrowUpRight size={13}/></Link></footer>
+   <footer className="about-footer"><span>CRYPTO SENTINEL © {new Date().getFullYear()}</span><Link href="/dashboard">Return to dashboard <ArrowUpRight size={13}/></Link></footer>
   </div>
  </main>;
 }

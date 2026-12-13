@@ -24,7 +24,7 @@ export default function LandingTicker() {
               label: a.symbol.replace("USDT", ""),
               price: formatMoney(a.price, "USD"),
               change: a.change24h,
-              href: "/#markets",
+              href: "/dashboard#markets",
               kind: "crypto" as const,
             })),
           );

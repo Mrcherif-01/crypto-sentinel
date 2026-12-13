@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/geist-mono";
 import "./globals.css";
 import "./market.css";
+import "./theme.css";
 import ScrollCoin from "@/components/ScrollCoin";
+import SiteNav from "@/components/SiteNav";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://crypto-sentinel.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Crypto Sentinel — Market Intelligence",
+  title: "Crypto Sentinel — Crypto, stocks and AI forecasts",
   description: "Live cryptocurrency market monitoring, portfolio risk tracking and AI-powered market intelligence.",
   applicationName: "Crypto Sentinel",
   icons: { icon: "/icon.svg", shortcut: "/icon.svg", apple: "/icon.svg" },
@@ -41,13 +45,16 @@ const structuredData = {
 
 const structuredDataJson = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 
+export const viewport = { themeColor: "#141110", viewportFit: "cover" as const };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredDataJson }} />
         <ScrollCoin />
-        {children}
+        <SiteNav />
+        <div className="cs-page">{children}</div>
       </body>
     </html>
   );
