@@ -9,5 +9,5 @@ export default defineConfig({
       "@": fileURLToPath(new URL("./", import.meta.url)),
     },
   },
-  test: { include: ["test/**/*.test.{ts,tsx}"], testTimeout: 20_000, environment: "node" },
+  test: { include: ["test/**/*.test.{ts,tsx}"], testTimeout: 20_000, environment: "node", env: { TRUST_PROXY: "1", TRACK_MEMORY: "1" } },
 });

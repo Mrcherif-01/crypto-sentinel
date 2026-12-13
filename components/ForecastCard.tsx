@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CheckCircle2, ExternalLink, Printer } from "lucide-react";
 import type { PublicForecast } from "@/lib/forecaster/pipeline";
 import { lifetimeChart, priceChart } from "@/lib/forecaster/chart";
+import TrackBadge from "./TrackBadge";
 import { answeredText, badgeText, band, COLOR, first, fmtPrice, levels, noAnswer, pct, provider, SHORT, sign, strength, targetText, topReasons, verdictPhrase, WORD } from "@/lib/forecaster/present";
 
 function Logo({ f }: { f: PublicForecast }) {
@@ -122,7 +123,7 @@ export default function ForecastCard({ f }: { f: PublicForecast }) {
 
       {b && (
         <details>
-          <summary><h3>Track record check</h3></summary>
+          <summary><h3>Backtest of simple rules (past prices)</h3></summary>
           <p className="small">Simple rules applied to this stock every month from {b.from} to {b.to} ({b.periods} tests, {b.horizonMonths}-month outcome) were right this often. An AI forecast is only worth something if it beats these.</p>
           <table className="ms-fc-bt"><tbody>{b.rules.map((r) => <tr key={r.rule}><td>{r.rule}</td><td><div className="hb"><i style={{ width: `${r.hitRatePct}%` }} /></div></td><td>{r.hitRatePct}%</td></tr>)}</tbody></table>
           <p className="muted small">What actually happened: up {b.actualMix.up}% · down {b.actualMix.down}% · stable {b.actualMix.stable}% of the time.</p>
@@ -149,6 +150,7 @@ export default function ForecastCard({ f }: { f: PublicForecast }) {
         Sources: prices from Yahoo Finance{f.source && safeHref(f.source) ? <>, company history from <a href={safeHref(f.source)} target="_blank" rel="noopener noreferrer">Wikipedia</a></> : null}, headlines from Google News. AIs: Google Gemini and Groq.
         {f.cached ? " Saved forecast from earlier today (same data, no new AI call)." : f.timings?.total ? ` Made in ${f.timings.total}.` : ""}
       </p>
+      <TrackBadge symbol={f.symbol} horizon={f.horizonMonths} track={f.track} demo={f.demo} />
       <p className="ms-fc-disclaimer">{f.disclaimer}</p>
       <button type="button" className="ms-ghost-button" onClick={() => window.print()}><Printer size={13} aria-hidden /> Print or save as PDF</button>
     </article>

@@ -5,11 +5,28 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { incr } from "./forecaster/cache";
 
+/**
+ * Proxy headers are only trusted where a proxy we control sets them: on Vercel (which overwrites
+ * x-real-ip / x-forwarded-for itself) or when TRUST_PROXY=1 is set behind your own proxy.
+ * Anywhere else a client could send a fake x-forwarded-for on every request to dodge the limits.
+ */
+export const trustProxy = () => process.env.VERCEL === "1" || process.env.TRUST_PROXY === "1";
+
 export function clientIp(req: Request): string {
+  if (!trustProxy()) return "direct";
   const h = req.headers;
-  // Vercel sets x-real-ip / x-forwarded-for itself; the first forwarded entry is the client.
-  const ip = h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0] || "local";
-  return ip.trim().slice(0, 64) || "local";
+  const ip = (h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0] || "local").trim().slice(0, 64) || "local";
+  return bucketIp(ip);
+}
+
+/** IPv6 users usually own a whole /64 block: count the block, not each address, so rotating addresses does not help. */
+export function bucketIp(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  const parts = ip.toLowerCase().split("%")[0].split("::");
+  const head = parts[0].split(":").filter(Boolean);
+  const tail = parts.length > 1 ? parts[1].split(":").filter(Boolean) : [];
+  const full = [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill("0"), ...tail];
+  return full.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":") + "::/64";
 }
 
 export interface Limit {
@@ -18,11 +35,19 @@ export interface Limit {
   windowS: number;
 }
 
+const localHits = new Map<string, number>();
+
 /** Returns a 429 response when any limit is exceeded, otherwise null. */
 export async function rateLimit(req: Request, limits: Limit[], who = clientIp(req)): Promise<NextResponse | null> {
   for (const l of limits) {
     const bucket = Math.floor(Date.now() / 1000 / l.windowS);
-    const n = await incr("rl", `${l.name}:${who}:${bucket}`, l.windowS + 5);
+    const id = `${l.name}:${who}:${bucket}`;
+    // Cheap local count first: a flood from one address is refused here without spending
+    // a shared-store (Upstash) command on every request.
+    const local = (localHits.get(id) ?? 0) + 1;
+    if (localHits.size > 20_000) localHits.clear();
+    localHits.set(id, local);
+    const n = local > l.max ? local : await incr("rl", id, l.windowS + 5);
     if (n > l.max) {
       const retry = l.windowS - (Math.floor(Date.now() / 1000) % l.windowS);
       return NextResponse.json(
@@ -42,7 +67,7 @@ export async function rateLimit(req: Request, limits: Limit[], who = clientIp(re
 export function crossSiteRefusal(req: Request): NextResponse | null {
   const origin = req.headers.get("origin");
   if (!origin) return null;
-  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  const host = (trustProxy() && req.headers.get("x-forwarded-host")) || req.headers.get("host");
   try {
     if (host && new URL(origin).host === host) return null;
   } catch {}

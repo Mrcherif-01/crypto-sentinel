@@ -5,7 +5,8 @@ import type { Backtest } from "./backtest";
 import type { Direction, PriceFeatures } from "./features";
 import { makeChecker, type Grounding } from "./grounding";
 import type { Indicators } from "./indicators";
-import { extractJson, friendlyError, type LLM } from "./llm";
+import { extractJson, friendlyError, redactKeys, type LLM } from "./llm";
+import type { TrackInfo } from "../track/record";
 
 export interface Reason {
   point: string;
@@ -74,6 +75,8 @@ export interface Forecast {
   cached?: boolean;
   /** Recent headlines the AIs read, with links, so people can check them. */
   headlines?: { title: string; date: string; link: string }[];
+  /** Public track record: whether this forecast is saved to be scored, and when. */
+  track?: TrackInfo | null;
 }
 
 const DIRECTIONS: Direction[] = ["up", "down", "stable"];
@@ -239,7 +242,7 @@ export async function askModels(
   const failures: Forecast["failures"] = [];
   results.forEach((r, i) => {
     if (r.status === "fulfilled") return models.push(r.value);
-    const detail = String(r.reason?.message ?? r.reason).slice(0, 600);
+    const detail = redactKeys(String(r.reason?.message ?? r.reason)).slice(0, 600);
     failures.push({ model: llms[i].name, error: friendlyError(detail), detail });
   });
   return { models, failures };

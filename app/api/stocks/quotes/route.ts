@@ -10,6 +10,11 @@ export async function GET(req: Request) {
   const limited = await rateLimit(req, [{ name: "quotes", max: 60, windowS: 60 }]);
   if (limited) return limited;
   const raw = new URL(req.url).searchParams.get("symbols");
+  // Custom lists reach Yahoo for every unknown ticker: a tighter limit so the server is not used to hammer it.
+  if (raw) {
+    const custom = await rateLimit(req, [{ name: "quotes-custom", max: 20, windowS: 60 }]);
+    if (custom) return custom;
+  }
   const symbols = raw
     ? [...new Set(raw.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean))]
     : DEFAULT_STOCKS.map((d) => d.symbol);
