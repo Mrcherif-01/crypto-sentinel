@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
+import DashboardStocks from "@/components/DashboardStocks";
+import RiskNotice from "@/components/RiskNotice";
 import { Activity, ArrowUpRight, BrainCircuit, RefreshCw, Search, ShieldCheck, Sparkles, TrendingUp, Newspaper, ExternalLink, Clock3, UserRound, LogOut, Mail, LockKeyhole, X, Wallet, MessageCircle, Send, Maximize2, Minimize2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -109,7 +111,7 @@ export default function Home() {
 
   useEffect(() => { refresh(); const id=setInterval(refresh,20000); return ()=>clearInterval(id); },[refresh]);
   useEffect(() => {
-    const ids = ["overview","event-intelligence","markets","technical","sentiment","portfolio","alerts","news","intelligence"];
+    const ids = ["overview","event-intelligence","markets","stocks","technical","sentiment","portfolio","alerts","news","intelligence"];
     const updateActive = () => {
       const marker = 150;
       let current = ids[0];
@@ -300,6 +302,7 @@ export default function Home() {
             <a className={"nav-item "+(activeSection==="overview"?"active":"")} href="#overview" onClick={()=>setActiveSection("overview")}><Activity size={17}/> Overview</a>
       <a className={"nav-item "+(activeSection==="event-intelligence"?"active":"")} href="#event-intelligence" onClick={()=>setActiveSection("event-intelligence")}><Activity size={17}/> Event intelligence</a>
       <a className={"nav-item "+(activeSection==="markets"?"active":"")} href="#markets" onClick={()=>setActiveSection("markets")}><TrendingUp size={17}/> Markets</a>
+      <a className={"nav-item "+(activeSection==="stocks"?"active":"")} href="#stocks" onClick={()=>setActiveSection("stocks")}><Sparkles size={17}/> Stocks & AI forecast</a>
       <a className={"nav-item "+(activeSection==="technical"?"active":"")} href="#technical" onClick={()=>setActiveSection("technical")}><TrendingUp size={17}/> Technical analysis</a>
       <a className={"nav-item "+(activeSection==="sentiment"?"active":"")} href="#sentiment" onClick={()=>setActiveSection("sentiment")}><Newspaper size={17}/> Sentiment</a>
       <a className={"nav-item "+(activeSection==="portfolio"?"active":"")} href="#portfolio" onClick={()=>setActiveSection("portfolio")}><ShieldCheck size={17}/> Portfolio overview</a>
@@ -346,6 +349,8 @@ export default function Home() {
         <div className="panel"><div className="panel-head"><div><div className="eyebrow">MARKET SNAPSHOT</div><h3>Asset watchlist</h3></div><span className="tiny-live">● LIVE</span></div><div className="searchbox"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find an asset..."/></div><div className="asset-list">{filtered.map(a=><button className={"asset-row "+(selected===a.symbol?"chosen":"")} key={a.symbol} onClick={()=>setSelected(a.symbol)}><span className={"coin-icon "+shortName(a.symbol).toLowerCase()}>{shortName(a.symbol).slice(0,1)}</span><span className="asset-name"><b>{shortName(a.symbol)}</b><small>{a.symbol}</small></span><span className="asset-price"><b>{money(a.price)}</b><small className={a.change24h>=0?"positive":"negative"}>{a.change24h>=0?"+":""}{a.change24h.toFixed(2)}%</small></span></button>)}</div>{!assets.length&&!loading&&<p className="muted">Waiting for market data provider…</p>}</div>
       </section>
 
+
+      <DashboardStocks/>
 
       <section className="module-section" id="technical">
         <div className="section-heading"><div><div className="eyebrow">ROLE 02 · TECHNICAL ANALYSIS</div><h2>Technical signal desk</h2><p>Indicators calculated from the selected asset's hourly candles.</p></div><span className="tv-label">{candles.length} CANDLES</span></div>
@@ -486,6 +491,7 @@ export default function Home() {
         </section>}
         <button className={"sentinel-chat-launcher "+(chatOpen?"is-open":"")} onClick={()=>setChatOpen(v=>!v)} aria-label={chatOpen?"Close Sentinel AI":"Open Sentinel AI"}>{chatOpen?<X size={22}/>:<><span className="launcher-pulse"/><BrainCircuit size={23}/><span className="launcher-label">ASK SENTINEL</span></>}</button>
       </div>
+      <RiskNotice variant="footer"/>
       <footer><span>CRYPTO SENTINEL © {new Date().getFullYear()}</span><span>Market data: Binance Spot · Charts and widgets: TradingView</span><span>{updated?"Updated "+new Date(updated).toLocaleTimeString():"Connecting to market feed…"}</span></footer>
       {authOpen&&<div className="auth-overlay" role="dialog" aria-modal="true" aria-label="Account access"><div className="auth-modal"><button className="auth-close" onClick={()=>setAuthOpen(false)} aria-label="Close"><X size={18}/></button>{session?<><div className="auth-mark"><UserRound size={22}/></div><div className="eyebrow">YOUR ACCOUNT</div><h2>Workspace session</h2><p className="auth-subtitle">{session.user.email}</p><div className="auth-note">Your portfolio and alerts are synced to your personal account.</div><button className="auth-submit" onClick={signOut}><LogOut size={16}/> Sign out</button></>:<><div className="auth-mark"><ShieldCheck size={23}/></div><div className="eyebrow">CRYPTO SENTINEL ACCOUNT</div><h2>{authMode==="signin"?"Welcome back":"Create your account"}</h2><p className="auth-subtitle">Sign in to keep your portfolio and alerts synced across devices.</p><button className="google-auth" onClick={signInGoogle}><GoogleMark/> Continue with Google</button><div className="auth-divider"><span>OR WITH EMAIL</span></div><label>Email address<div className="auth-input"><Mail size={15}/><input type="email" value={authEmail} onChange={e=>setAuthEmail(e.target.value)} placeholder="you@example.com"/></div></label><label>Password<div className="auth-input"><LockKeyhole size={15}/><input type="password" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} placeholder="At least 6 characters"/></div></label><button className="auth-submit" disabled={authBusy||!authEmail||authPassword.length<6} onClick={submitAuth}>{authBusy?"Please wait…":authMode==="signin"?"Sign in":"Create account"}</button><p className="auth-switch">{authMode==="signin"?"New to Crypto Sentinel?":"Already have an account?"} <button onClick={()=>{setAuthMode(authMode==="signin"?"signup":"signin");setAuthMessage("");}}>{authMode==="signin"?"Create account":"Sign in"}</button></p></>}{authMessage&&<div className="auth-message">{authMessage}</div>}</div></div>}
     </section>

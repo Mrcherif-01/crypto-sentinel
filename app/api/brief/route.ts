@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { crossSiteRefusal, rateLimit, readJson } from "@/lib/security";
 import { getAIClient, getAIModel } from "@/lib/ai";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +14,13 @@ type BriefReport = {
 };
 
 export async function POST(request: Request) {
+  // Added with the stocks/forecast work: this route had no limiter, so anyone could spend the Groq quota.
+  const refused = crossSiteRefusal(request);
+  if (refused) return refused;
+  const limited = await rateLimit(request, [{ name: "brief-min", max: 6, windowS: 60 }, { name: "brief-day", max: 80, windowS: 86_400 }]);
+  if (limited) return limited;
   try {
-    const body = await request.json();
+    const body = await readJson(request, 40_000);
     const assets = Array.isArray(body.assets) ? body.assets.slice(0, 12) : [];
     const news = Array.isArray(body.news) ? body.news.slice(0, 10) : [];
     const portfolio = Array.isArray(body.portfolio) ? body.portfolio.slice(0, 12) : [];
