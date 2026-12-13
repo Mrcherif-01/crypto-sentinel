@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import SiteNav from "@/components/SiteNav";
 import { Activity, ArrowLeft, Plus, Pencil, Trash2, Wallet, ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
@@ -128,14 +127,14 @@ export default function PortfolioPage() {
 
   return <main className="shell portfolio-page-shell">
     <aside className="sidebar">
-      <Link className="brand" href="/"><span className="brand-mark"><ShieldCheck size={22}/></span><span>CRYPTO<span className="brand-accent">SENTINEL</span><small>MARKET INTELLIGENCE</small></span></Link>
+      <Link className="brand" href="/dashboard"><span className="brand-mark"><ShieldCheck size={22}/></span><span>CRYPTO<span className="brand-accent">SENTINEL</span><small>MARKET INTELLIGENCE</small></span></Link>
       <div className="nav-label">WORKSPACE</div>
-      <Link className="nav-item" href="/"><Activity size={17}/> Market overview</Link>
+      <Link className="nav-item" href="/dashboard"><Activity size={17}/> Market overview</Link>
       <Link className="nav-item active" href="/portfolio"><Wallet size={17}/> My assets</Link>
       <div className="portfolio-page-note"><i/> LIVE PRICES<small>Binance Spot · refreshes every 20s</small></div>
     </aside>
     <section className="main portfolio-page-main">
-      <header className="topbar"><div><div className="eyebrow">PERSONAL WORKSPACE</div><h1>My assets</h1></div><div className="top-actions"><span className="live-pill"><i/> LIVE MARKET</span><Link className="portfolio-back-link" href="/"><ArrowLeft size={14}/> Dashboard</Link></div></header>
+      <header className="topbar"><div><div className="eyebrow">PERSONAL WORKSPACE</div><h1>My assets</h1></div><div className="top-actions"><span className="live-pill"><i/> LIVE MARKET</span><Link className="portfolio-back-link" href="/dashboard"><ArrowLeft size={14}/> Dashboard</Link></div></header>
       <div className="portfolio-page-intro"><div><div className="eyebrow">YOUR HOLDINGS · YOUR NUMBERS</div><h2>Track what you actually own.</h2><p>Add your real crypto quantities and average purchase prices. Market value and unrealized performance update from live Binance Spot prices.</p></div><div className="portfolio-page-mark"><Wallet size={34}/></div></div>
       {error&&<div className="notice">{error}</div>}
       <div className="portfolio-page-metrics">

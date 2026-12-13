@@ -7,8 +7,8 @@ export default function Sparkline({ values, up, width = 96, height = 30 }: { val
   const d = v.map((x, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(x).toFixed(1)}`).join("");
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="ms-spark">
-      <path d={`${d}L${width - 1},${height}L1,${height}Z`} fill={up ? "#62e6b5" : "#ff7185"} opacity=".12" />
-      <path d={d} fill="none" stroke={up ? "#62e6b5" : "#ff7185"} strokeWidth="1.6" />
+      <path d={`${d}L${width - 1},${height}L1,${height}Z`} fill={up ? "#6fd98a" : "#ff7a7a"} opacity=".12" />
+      <path d={d} fill="none" stroke={up ? "#6fd98a" : "#ff7a7a"} strokeWidth="1.6" />
     </svg>
   );
 }

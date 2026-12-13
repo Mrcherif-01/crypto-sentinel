@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import SiteNav from "@/components/SiteNav";
 import StockDetail from "@/components/StockDetail";
 import SiteFooter from "@/components/SiteFooter";
 import { normalizeSymbol } from "@/lib/stocks";
@@ -34,7 +33,7 @@ export default async function StockPage({ params }: Props) {
   if (!VALID.test(s) || s.includes("..")) notFound();
   return (
     <main className="about-shell">
-      <SiteNav />
+      
       <div className="about-wrap">
         <StockDetail symbol={s} />
         <SiteFooter />

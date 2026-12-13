@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import SiteNav from "@/components/SiteNav";
 import TrackCheck from "@/components/TrackCheck";
 
 export const metadata: Metadata = { title: "Track record check (owner) — Crypto Sentinel", robots: { index: false, follow: false } };
@@ -7,7 +6,7 @@ export const metadata: Metadata = { title: "Track record check (owner) — Crypt
 export default function TrackCheckPage() {
   return (
     <main className="about-shell">
-      <SiteNav />
+      
       <div className="about-wrap">
         <section className="ms-stocks-hero">
           <div className="about-kicker"><span /> OWNER TOOLS · NOT PUBLIC DATA</div>
