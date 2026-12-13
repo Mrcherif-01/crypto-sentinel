@@ -33,7 +33,7 @@ export default function AuthCallbackPage() {
 
       if (active) {
         setMessage("Authentication successful. Redirecting to Crypto Sentinel…");
-        router.replace("/");
+        router.replace("/dashboard");
         router.refresh();
       }
     }
@@ -45,11 +45,11 @@ export default function AuthCallbackPage() {
   }, [router]);
 
   return (
-    <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#070b12", color: "#e8eef8", padding: 24 }}>
-      <section style={{ width: "min(440px, 100%)", padding: 32, border: "1px solid #263448", borderRadius: 18, background: "#0d1522", textAlign: "center" }}>
-        <div style={{ color: "#69d7bd", fontSize: 12, letterSpacing: 2, fontWeight: 700 }}>CRYPTO SENTINEL</div>
+    <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "rgba(19,14,11,0.5)", color: "#f4f0ec", padding: 24 }}>
+      <section style={{ width: "min(440px, 100%)", padding: 32, border: "1px solid #3f372f", borderRadius: 18, background: "rgba(33,24,19,0.5)", textAlign: "center" }}>
+        <div style={{ color: "#69d784", fontSize: 12, letterSpacing: 2, fontWeight: 700 }}>CRYPTO SENTINEL</div>
         <h1 style={{ fontSize: 24, margin: "14px 0" }}>Account verification</h1>
-        <p style={{ color: "#aab8ca", lineHeight: 1.6 }}>{message}</p>
+        <p style={{ color: "#c1bab3", lineHeight: 1.6 }}>{message}</p>
       </section>
     </main>
   );

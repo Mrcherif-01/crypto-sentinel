@@ -16,7 +16,7 @@ export default function HeroChart() {
     <div className="ms-hero-visual">
       <svg viewBox="0 0 600 300" className="ms-hero-chart" role="img" aria-label="Illustration: a price line followed by a forecast range">
         <defs>
-          <linearGradient id="hcFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#62e6b5" stopOpacity=".25" /><stop offset="1" stopColor="#62e6b5" stopOpacity="0" /></linearGradient>
+          <linearGradient id="hcFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6fd98a" stopOpacity=".25" /><stop offset="1" stopColor="#6fd98a" stopOpacity="0" /></linearGradient>
         </defs>
         {[60, 120, 180, 240].map((g) => <line key={g} x1="10" x2="590" y1={g} y2={g} className="ms-hc-grid" />)}
         <rect x={lx} y="20" width={590 - lx} height="260" className="ms-hc-future" />

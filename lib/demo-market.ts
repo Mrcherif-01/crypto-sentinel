@@ -53,3 +53,31 @@ export function demoSearch(q: string): SearchHit[] {
   }));
   return [...hits, { symbol: "DEMO-A", name: "Demo Motors (fake company)", exchange: "Demo Exchange", type: "EQUITY" }].slice(0, 10);
 }
+
+const DEMO_CRYPTO: Record<string, number> = { BTCUSDT: 90000, ETHUSDT: 3100, SOLUSDT: 140, BNBUSDT: 600, XRPUSDT: 2.1, ADAUSDT: 0.42 };
+
+/** DEMO_MODE only: 36 simulated hourly candles for a crypto pair. */
+export function demoCandles(symbol: string) {
+  const r = rng(seedOf(symbol) + 11);
+  let p = DEMO_CRYPTO[symbol] ?? 100;
+  const now = Date.now() - (Date.now() % 36e5);
+  return Array.from({ length: 36 }, (_, i) => {
+    const open = p;
+    p *= 1 + (r() - 0.48) * 0.012;
+    return { time: now - (35 - i) * 36e5, open, high: Math.max(open, p) * 1.002, low: Math.min(open, p) * 0.998, close: p, volume: 1000 * r() };
+  });
+}
+
+/** DEMO_MODE only: a simulated 24h ticker for the tracked crypto pairs. */
+export function demoCryptoTicker() {
+  return Object.keys(DEMO_CRYPTO).map((symbol) => {
+    const c = demoCandles(symbol);
+    const price = c.at(-1)!.close;
+    const first = c[12].open;
+    return {
+      symbol, price, change24h: Math.round((price / first - 1) * 10_000) / 100,
+      high24h: Math.max(...c.slice(12).map((x) => x.high)), low24h: Math.min(...c.slice(12).map((x) => x.low)),
+      volume: 12345, quoteVolume: price * 120000, trades: 50000,
+    };
+  });
+}

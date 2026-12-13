@@ -161,12 +161,12 @@ export default function StockDetail({ symbol }: { symbol: string }) {
             {pts.length ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={pts}>
-                  <defs><linearGradient id="msFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#62e6b5" stopOpacity={0.28} /><stop offset="100%" stopColor="#62e6b5" stopOpacity={0} /></linearGradient></defs>
-                  <CartesianGrid stroke="#202b37" strokeDasharray="3 5" vertical={false} />
-                  <XAxis dataKey="date" tick={{ fill: "#718094", fontSize: 10 }} axisLine={false} tickLine={false} minTickGap={40} />
-                  <YAxis domain={["auto", "auto"]} orientation="right" tick={{ fill: "#718094", fontSize: 10 }} axisLine={false} tickLine={false} width={64} />
-                  <Tooltip contentStyle={{ background: "#101923", border: "1px solid #293747", borderRadius: 10 }} formatter={(v) => formatMoney(Number(v), currency)} />
-                  <Area type="monotone" dataKey="close" stroke="#62e6b5" strokeWidth={2} fill="url(#msFill)" dot={false} isAnimationActive={false} />
+                  <defs><linearGradient id="msFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6fd98a" stopOpacity={0.28} /><stop offset="100%" stopColor="#6fd98a" stopOpacity={0} /></linearGradient></defs>
+                  <CartesianGrid stroke="#312c26" strokeDasharray="3 5" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fill: "#8a827b", fontSize: 10 }} axisLine={false} tickLine={false} minTickGap={40} />
+                  <YAxis domain={["auto", "auto"]} orientation="right" tick={{ fill: "#8a827b", fontSize: 10 }} axisLine={false} tickLine={false} width={64} />
+                  <Tooltip contentStyle={{ background: "rgba(35,26,21,0.5)", border: "1px solid #3f3831", borderRadius: 10 }} formatter={(v) => formatMoney(Number(v), currency)} />
+                  <Area type="monotone" dataKey="close" stroke="#6fd98a" strokeWidth={2} fill="url(#msFill)" dot={false} isAnimationActive={false} />
                 </AreaChart>
               </ResponsiveContainer>
             ) : <div className="chart-empty">{seriesError || "Loading price history…"}</div>}
