@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, Download, MinusCircle, XCircle } from "lucide-react";
-import SiteNav from "@/components/SiteNav";
 import RiskNotice from "@/components/RiskNotice";
 import SiteFooter from "@/components/SiteFooter";
 import { publicStats, type PublicStats } from "@/lib/track/public";
@@ -96,7 +95,7 @@ export default async function TrackRecordPage({ searchParams }: { searchParams: 
 
   return (
     <main className="about-shell">
-      <SiteNav />
+      
       <div className="about-wrap">
         <section className="ms-stocks-hero">
           <div className="about-kicker"><span /> TRACK RECORD · EVERY FORECAST, SCORED IN PUBLIC</div>

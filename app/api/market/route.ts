@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { SYMBOLS } from "@/lib/market";
+import { demoCryptoTicker, isDemoMode } from "@/lib/demo-market";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +10,7 @@ const PROVIDERS = [
 ];
 
 export async function GET() {
+  if (isDemoMode()) return NextResponse.json({ updatedAt: new Date().toISOString(), provider: "demo", demo: true, items: demoCryptoTicker() });
   const failures: string[] = [];
   for (const host of PROVIDERS) {
     try {

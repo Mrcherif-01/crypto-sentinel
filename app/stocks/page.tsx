@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import SiteNav from "@/components/SiteNav";
 import StockSearch from "@/components/StockSearch";
 import StockGrid from "@/components/StockGrid";
 import RiskNotice from "@/components/RiskNotice";
@@ -15,7 +14,7 @@ export const metadata: Metadata = {
 export default function StocksPage() {
   return (
     <main className="about-shell">
-      <SiteNav />
+      
       <div className="about-wrap">
         <section className="ms-stocks-hero">
           <div className="about-kicker"><span /> STOCKS · WORLDWIDE · AI FORECAST</div>

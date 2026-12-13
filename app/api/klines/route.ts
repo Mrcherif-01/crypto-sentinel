@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { SYMBOLS } from "@/lib/market";
+import { demoCandles, isDemoMode } from "@/lib/demo-market";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unsupported market symbol" }, { status: 400 });
   }
 
+  if (isDemoMode()) return NextResponse.json({ symbol, demo: true, candles: demoCandles(symbol) });
   const failures: string[] = [];
   for (const host of ["https://data-api.binance.vision", "https://api.binance.com"]) {
     try {

@@ -9,8 +9,9 @@ export default function SiteFooter() {
         <span>CRYPTO SENTINEL © {new Date().getFullYear()}</span>
         <span>Forecast engine: concept & design by Cherif · built with Claude</span>
         <span>Market data: Yahoo Finance · Binance Spot</span>
-        <Link href="/welcome#credits">Credits & how it works</Link>
+        <Link href="/#credits">Credits & how it works</Link>
       </div>
+      <div className="cs-giant" aria-hidden>SENTINEL</div>
     </footer>
   );
 }
