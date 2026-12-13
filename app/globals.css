@@ -645,3 +645,11 @@
 @keyframes tickerPulse{0%,100%{opacity:1}50%{opacity:.4}}
 @media(prefers-reduced-motion:reduce){.market-ticker-track,.ticker-live-dot{animation:none}.market-ticker-window{overflow-x:auto}.market-ticker-track{transform:none}}
 @media(max-width:760px){.market-ticker{margin:-6px 0 15px;height:49px}.market-ticker-label{padding:0 10px;font-size:7px}.market-ticker-item{height:49px;min-width:155px;gap:7px;padding:0 11px}.ticker-coin{width:22px;height:22px}.ticker-price{font-size:9px}}
+
+/* 3D Bitcoin coin behind every page (components/ScrollCoin.tsx). Pages keep a see-through background so it shows. */
+.scroll-coin{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s ease;contain:strict}
+.scroll-coin.is-ready{opacity:.5}
+.scroll-coin canvas{display:block;width:100%!important;height:100%!important}
+.about-shell{background:radial-gradient(ellipse at 75% 10%,#12332c55,transparent 38%)}
+@media(max-width:760px){.scroll-coin.is-ready{opacity:.38}}
+@media print{.scroll-coin{display:none}}
