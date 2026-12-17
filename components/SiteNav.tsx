@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Activity, House, Info, LineChart, Target, Wallet, UserRound, LogIn } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -18,13 +18,12 @@ function Mark() {
 
 export default function SiteNav() {
   const path = usePathname() || "/";
-  const router = useRouter();
   const [user, setUser] = useState<{email?: string} | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
     let active = true;
-    let client;
+    let client: ReturnType<typeof createClient>;
     try { client = createClient(); } catch { setAuthReady(true); return; }
     client.auth.getUser().then(({ data }) => {
       if (active) { setUser(data.user ? { email: data.user.email } : null); setAuthReady(true); }
@@ -35,7 +34,6 @@ export default function SiteNav() {
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
 
-  const accountHref = "/account";
   return <>
     <nav className="cs-rail" aria-label="Main">
       <Link href="/" className="cs-logo" aria-label="Crypto Sentinel home"><Mark /></Link>
@@ -49,7 +47,7 @@ export default function SiteNav() {
       <span className="cs-grow" />
       <span className="cs-live"><i className="cs-dot" />Live · crypto 24/7 · stocks delayed</span>
       {authReady && (user
-        ? <Link className="cs-pill ghost" href={accountHref}><UserRound size={15}/> My Account</Link>
+        ? <Link className="cs-pill ghost" href="/account"><UserRound size={15}/> My Account</Link>
         : <Link className="cs-pill ghost" href="/login"><LogIn size={15}/> Sign in</Link>)}
       <Link className="cs-pill white" href="/stocks">Explore<span className="cs-hide-m">&nbsp;markets</span></Link>
     </header>
