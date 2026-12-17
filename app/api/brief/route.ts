@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { NextRequest } from "next/server";
 import { crossSiteRefusal, rateLimit, readJson } from "@/lib/security";
 import { getAIClient, getAIModel } from "@/lib/ai";
 
