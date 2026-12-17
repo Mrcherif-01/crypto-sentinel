@@ -1,138 +1,119 @@
-// Durable storage for the public track record.
-// Uses the same Upstash Redis (REST API) as the forecast cache, but with NO expiry on the records:
-// every forecast must survive until it is scored, months later.
-// Without Upstash it falls back to memory, which is fine for local tests but is NOT durable
-// (lost on every restart and not shared between Vercel instances). The page says so.
+// Durable track-record storage backed by Supabase PostgreSQL.
+// The track record is server-owned: all access uses the Supabase service-role key and never reaches the browser.
 import "server-only";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-// Vercel's Upstash integration may name them KV_REST_API_URL / KV_REST_API_TOKEN: both work.
-const url = () => (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL)?.trim().replace(/\/$/, "");
-const token = () => (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN)?.trim();
-export const durable = () => Boolean(url() && token());
+const supabaseUrl = () => process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+const serviceKey = () => process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+export const durable = () => Boolean(supabaseUrl() && serviceKey());
 
-export const P = "ms:track:"; // every key of the track record starts with this
+let admin: SupabaseClient | null = null;
+function db(): SupabaseClient {
+  if (!supabaseUrl() || !serviceKey()) throw new Error("Track storage requires NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
+  if (!admin) admin = createClient(supabaseUrl()!, serviceKey()!, { auth: { autoRefreshToken: false, persistSession: false } });
+  return admin;
+}
 
+export const P = "ms:track:";
 export interface KV {
   get(key: string): Promise<string | null>;
   mget(keys: string[]): Promise<(string | null)[]>;
   set(key: string, value: string): Promise<void>;
-  /** Set only if the key does not exist. Returns true when it was set. Optional expiry in seconds. */
   setNX(key: string, value: string, ttlS?: number): Promise<boolean>;
   zadd(key: string, score: number, member: string): Promise<void>;
   zrem(key: string, member: string): Promise<void>;
   zcard(key: string): Promise<number>;
-  /** Members with min <= score <= max, lowest score first. */
   zrangeByScore(key: string, min: number, max: number, limit: number): Promise<string[]>;
-  /** Members by rank, highest score first. */
   zrevrange(key: string, start: number, stop: number): Promise<string[]>;
-  /** Lowest score in the set, or null when empty. */
   zminScore(key: string): Promise<number | null>;
 }
 
-// ---------------------------------------------------------------- Upstash (REST)
-
-async function cmd(args: (string | number)[]): Promise<unknown> {
-  const res = await fetch(url()!, {
-    method: "POST",
-    headers: { authorization: `Bearer ${token()}`, "content-type": "application/json" },
-    body: JSON.stringify(args),
-    signal: AbortSignal.timeout(6000),
-    cache: "no-store",
-  });
-  if (!res.ok) throw new Error(`track store HTTP ${res.status}`);
-  const j = (await res.json()) as { result?: unknown; error?: string };
-  if (j.error) throw new Error(`track store: ${j.error}`);
-  return j.result ?? null;
-}
-
-const upstash: KV = {
-  async get(k) {
-    const r = await cmd(["GET", k]);
-    return typeof r === "string" ? r : null;
+const supabaseKV: KV = {
+  async get(key) {
+    const { data, error } = await db().from("track_kv").select("value,expires_at").eq("key", key).maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    if (data.expires_at && Date.parse(data.expires_at) <= Date.now()) {
+      await db().from("track_kv").delete().eq("key", key);
+      return null;
+    }
+    return data.value;
   },
   async mget(keys) {
     if (!keys.length) return [];
-    const r = (await cmd(["MGET", ...keys])) as unknown[];
-    return (r ?? []).map((x) => (typeof x === "string" ? x : null));
+    const { data, error } = await db().from("track_kv").select("key,value,expires_at").in("key", keys);
+    if (error) throw error;
+    const values = new Map((data ?? []).map((row) => [row.key, row.expires_at && Date.parse(row.expires_at) <= Date.now() ? null : row.value]));
+    return keys.map((key) => values.get(key) ?? null);
   },
-  async set(k, v) {
-    await cmd(["SET", k, v]);
+  async set(key, value) {
+    const { error } = await db().from("track_kv").upsert({ key, value, expires_at: null }, { onConflict: "key" });
+    if (error) throw error;
   },
-  async setNX(k, v, ttlS) {
-    const r = await cmd(ttlS ? ["SET", k, v, "NX", "EX", Math.max(1, Math.round(ttlS))] : ["SET", k, v, "NX"]);
-    return r === "OK";
+  async setNX(key, value, ttlS) {
+    const { data, error } = await db().rpc("track_kv_set_nx", {
+      p_key: key,
+      p_value: value,
+      p_ttl_seconds: ttlS == null ? null : Math.max(1, Math.round(ttlS)),
+    });
+    if (error) throw error;
+    return data === true;
   },
-  async zadd(k, score, m) {
-    await cmd(["ZADD", k, score, m]);
+  async zadd(key, score, member) {
+    const { error } = await db().from("track_zset").upsert({ set_key: key, member, score }, { onConflict: "set_key,member" });
+    if (error) throw error;
   },
-  async zrem(k, m) {
-    await cmd(["ZREM", k, m]);
+  async zrem(key, member) {
+    const { error } = await db().from("track_zset").delete().eq("set_key", key).eq("member", member);
+    if (error) throw error;
   },
-  async zcard(k) {
-    return Number(await cmd(["ZCARD", k])) || 0;
+  async zcard(key) {
+    const { count, error } = await db().from("track_zset").select("member", { count: "exact", head: true }).eq("set_key", key);
+    if (error) throw error;
+    return count ?? 0;
   },
-  async zrangeByScore(k, min, max, limit) {
-    return ((await cmd(["ZRANGE", k, min, max, "BYSCORE", "LIMIT", 0, limit])) as string[]) ?? [];
+  async zrangeByScore(key, min, max, limit) {
+    const { data, error } = await db().from("track_zset").select("member").eq("set_key", key).gte("score", min).lte("score", max).order("score", { ascending: true }).limit(limit);
+    if (error) throw error;
+    return (data ?? []).map((row) => row.member);
   },
-  async zrevrange(k, start, stop) {
-    return ((await cmd(["ZRANGE", k, start, stop, "REV"])) as string[]) ?? [];
+  async zrevrange(key, start, stop) {
+    const { data, error } = await db().from("track_zset").select("member").eq("set_key", key).order("score", { ascending: false }).range(start, stop);
+    if (error) throw error;
+    return (data ?? []).map((row) => row.member);
   },
-  async zminScore(k) {
-    const r = (await cmd(["ZRANGE", k, 0, 0, "WITHSCORES"])) as string[];
-    return r?.length >= 2 ? Number(r[1]) : null;
+  async zminScore(key) {
+    const { data, error } = await db().from("track_zset").select("score").eq("set_key", key).order("score", { ascending: true }).limit(1).maybeSingle();
+    if (error) throw error;
+    return data?.score ?? null;
   },
 };
 
-// ---------------------------------------------------------------- memory (tests, local preview)
-
+// In-memory adapter remains available for unit tests and local development only.
 const strings = new Map<string, { v: string; exp: number }>();
 const zsets = new Map<string, Map<string, number>>();
-const live = (k: string) => {
-  const e = strings.get(k);
-  if (e && e.exp && e.exp < Date.now()) strings.delete(k);
-  return strings.get(k)?.v ?? null;
+const live = (key: string) => {
+  const entry = strings.get(key);
+  if (entry?.exp && entry.exp <= Date.now()) strings.delete(key);
+  return strings.get(key)?.v ?? null;
 };
-const zset = (k: string) => zsets.get(k) ?? zsets.set(k, new Map()).get(k)!;
-const sorted = (k: string) => [...zset(k).entries()].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1));
-
+const zset = (key: string) => zsets.get(key) ?? zsets.set(key, new Map()).get(key)!;
+const sorted = (key: string) => [...zset(key).entries()].sort((a,b)=>a[1]-b[1] || (a[0]<b[0]?-1:1));
 export const memoryKV: KV = {
-  async get(k) {
-    return live(k);
-  },
-  async mget(keys) {
-    return keys.map(live);
-  },
-  async set(k, v) {
-    strings.set(k, { v, exp: 0 });
-  },
-  async setNX(k, v, ttlS) {
-    if (live(k) != null) return false;
-    strings.set(k, { v, exp: ttlS ? Date.now() + ttlS * 1000 : 0 });
+  async get(key) { return live(key); },
+  async mget(keys) { return keys.map(live); },
+  async set(key,value) { strings.set(key,{v:value,exp:0}); },
+  async setNX(key,value,ttlS) {
+    if (live(key)!=null) return false;
+    strings.set(key,{v:value,exp:ttlS?Date.now()+ttlS*1000:0});
     return true;
   },
-  async zadd(k, s, m) {
-    zset(k).set(m, s);
-  },
-  async zrem(k, m) {
-    zset(k).delete(m);
-  },
-  async zcard(k) {
-    return zset(k).size;
-  },
-  async zrangeByScore(k, min, max, limit) {
-    return sorted(k).filter(([, s]) => s >= min && s <= max).slice(0, limit).map(([m]) => m);
-  },
-  async zrevrange(k, start, stop) {
-    return sorted(k).reverse().slice(start, stop + 1).map(([m]) => m);
-  },
-  async zminScore(k) {
-    return sorted(k)[0]?.[1] ?? null;
-  },
+  async zadd(key,score,member) { zset(key).set(member,score); },
+  async zrem(key,member) { zset(key).delete(member); },
+  async zcard(key) { return zset(key).size; },
+  async zrangeByScore(key,min,max,limit) { return sorted(key).filter(([,score])=>score>=min&&score<=max).slice(0,limit).map(([member])=>member); },
+  async zrevrange(key,start,stop) { return sorted(key).reverse().slice(start,stop+1).map(([member])=>member); },
+  async zminScore(key) { return sorted(key)[0]?.[1]??null; },
 };
-
-export function clearMemoryKV() {
-  strings.clear();
-  zsets.clear();
-}
-
-export const kv = (): KV => (durable() ? upstash : memoryKV);
+export function clearMemoryKV() { strings.clear(); zsets.clear(); }
+export const kv = (): KV => (durable() ? supabaseKV : memoryKV);
