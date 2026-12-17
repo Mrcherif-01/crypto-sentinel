@@ -6,12 +6,15 @@ import Link from "next/link";
 import { Bookmark, ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
+type AuthUserResult = { data: { user: { id: string } | null }; error: { message: string } | null };
+
 export default function WatchlistPage() {
   const router = useRouter();
   const [checking, setChecking] = useState(true);
   useEffect(() => {
     let active = true;
-    createClient().auth.getUser().then(({ data, error }) => {
+    createClient().auth.getUser().then((result: AuthUserResult) => {
+      const { data, error } = result;
       if (!active) return;
       if (error || !data.user) router.replace("/login?next=/watchlist");
       else setChecking(false);
