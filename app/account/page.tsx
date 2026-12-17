@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Activity, Bell, LogOut, ShieldCheck, UserRound, Wallet, Bookmark } from "lucide-react";
+import { Activity, LogOut, ShieldCheck, UserRound, Wallet } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type AccountProfile = { display_name: string | null; avatar_url: string | null };
@@ -70,8 +70,6 @@ export default function AccountPage() {
       <Link href="/dashboard" className="panel" style={{padding:22,textDecoration:"none",color:"inherit"}}><Activity size={22}/><h3>Market dashboard</h3><p style={{opacity:.7}}>Explore market data and intelligence.</p></Link>
       <Link href="/portfolio" className="panel" style={{padding:22,textDecoration:"none",color:"inherit"}}><Wallet size={22}/><h3>My portfolio</h3><p style={{opacity:.7}}>Manage your personal asset positions.</p></Link>
       <Link href="/stocks" className="panel" style={{padding:22,textDecoration:"none",color:"inherit"}}><ShieldCheck size={22}/><h3>AI forecasts</h3><p style={{opacity:.7}}>Open member market analysis.</p></Link>
-      <article className="panel" style={{padding:22}}><Bookmark size={22}/><h3>Watchlist</h3><p style={{opacity:.7}}>Your watchlist space is ready for the next workspace migration.</p></article>
-      <article className="panel" style={{padding:22}}><Bell size={22}/><h3>Price alerts</h3><p style={{opacity:.7}}>Your personal alert center will be connected to the new alerts table.</p></article>
     </section>}
   </main>;
 }
