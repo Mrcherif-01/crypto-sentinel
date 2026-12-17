@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { Activity, House, Info, LineChart, Target, Wallet, UserRound, LogIn } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -33,7 +34,7 @@ export default function SiteNav() {
         setAuthReady(true);
       }
     }).catch(() => { if (active) setAuthReady(true); });
-    const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = client.auth.onAuthStateChange((event: AuthChangeEvent, session: Session | null) => {
       if (active) setUser(session?.user ? { email: session.user.email ?? undefined } : null);
     });
     return () => { active = false; subscription.unsubscribe(); };
