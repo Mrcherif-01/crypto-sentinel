@@ -30,8 +30,8 @@ export async function health() {
   ]);
   const ais = availableProviders().map((p) => p.label);
   const problems = [
-    !storage.durable && "Upstash Redis is not set (UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN): forecasts are not being kept.",
-    storage.durable && !storage.ok && "Upstash Redis is set but does not answer: check the URL and token.",
+    !storage.durable && "Supabase server storage is not configured: set SUPABASE_SERVICE_ROLE_KEY in the Vercel Production environment.",
+    storage.durable && !storage.ok && "Supabase track storage is configured but did not answer: check the service-role key and apply migration 0002_track_record_supabase.sql.",
     !ais.length && "No AI key: set GEMINI_API_KEY and/or GROQ_API_KEY.",
     !lastScore && "The daily scoring job has not run yet (it runs at 06:30 UTC; check Vercel → Settings → Cron Jobs).",
   ].filter(Boolean);
@@ -67,7 +67,7 @@ export async function selfTest(symbol = "AAPL", fetchCloses: FetchCloses = yahoo
   try {
     await store.setNX(key, JSON.stringify(rec), 86_400);
     const back = JSON.parse((await store.get(key)) ?? "null");
-    steps.push({ step: "save a test forecast and read it back", ok: back?.id === rec.id, detail: durable() ? "Upstash Redis" : "memory only (NOT durable)" });
+    steps.push({ step: "save a test forecast and read it back", ok: back?.id === rec.id, detail: durable() ? "Supabase PostgreSQL" : "memory only (NOT durable)" });
   } catch (e) {
     steps.push({ step: "save a test forecast and read it back", ok: false, detail: String((e as Error)?.message).slice(0, 80) });
     return { ok: false, steps };
