@@ -33,14 +33,15 @@ create table public.portfolios (
   currency text not null default 'USD',
   is_default boolean not null default false,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  unique (user_id, id)
 );
 create unique index portfolios_one_default_per_user on public.portfolios(user_id) where is_default;
 
 -- Ledger model: holdings are derived from buy/sell transactions, not mutable JSON.
 create table public.portfolio_transactions (
   id uuid primary key default gen_random_uuid(),
-  portfolio_id uuid not null references public.portfolios(id) on delete cascade,
+  portfolio_id uuid not null,
   user_id uuid not null references auth.users(id) on delete cascade,
   asset_symbol text not null references public.assets(symbol),
   side text not null check (side in ('buy', 'sell')),
@@ -49,7 +50,9 @@ create table public.portfolio_transactions (
   fee numeric(30,12) not null default 0 check (fee >= 0),
   executed_at timestamptz not null default now(),
   note text,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  constraint portfolio_transactions_owner_fk foreign key (user_id, portfolio_id)
+    references public.portfolios(user_id, id) on delete cascade
 );
 create index portfolio_transactions_user_time_idx on public.portfolio_transactions(user_id, executed_at desc);
 create index portfolio_transactions_portfolio_asset_idx on public.portfolio_transactions(portfolio_id, asset_symbol);
@@ -91,17 +94,20 @@ create table public.ai_conversations (
   title text not null default 'New conversation',
   context jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  unique (user_id, id)
 );
 create table public.ai_messages (
   id uuid primary key default gen_random_uuid(),
-  conversation_id uuid not null references public.ai_conversations(id) on delete cascade,
+  conversation_id uuid not null,
   user_id uuid not null references auth.users(id) on delete cascade,
   role text not null check (role in ('user', 'assistant', 'system')),
   content text not null,
   model text,
   metadata jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  constraint ai_messages_owner_fk foreign key (user_id, conversation_id)
+    references public.ai_conversations(user_id, id) on delete cascade
 );
 create index ai_messages_conversation_time_idx on public.ai_messages(conversation_id, created_at asc);
 
