@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
-import { Activity, House, Info, LineChart, Target, Wallet, UserRound, LogIn } from "lucide-react";
+import { Activity, Bell, Bookmark, House, Info, LineChart, Target, Wallet, UserRound, LogIn } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 const ITEMS = [
@@ -52,6 +52,10 @@ export default function SiteNav() {
       <Link href="/" className="cs-brand">Crypto Sentinel <span>/ markets</span></Link>
       <span className="cs-grow" />
       <span className="cs-live"><i className="cs-dot" />Live · crypto 24/7 · stocks delayed</span>
+      {authReady && user && <>
+        <Link className="cs-pill ghost cs-icon-pill" href="/watchlist" aria-label="Watchlist" title="Watchlist"><Bookmark size={17}/></Link>
+        <Link className="cs-pill ghost cs-icon-pill" href="/alerts" aria-label="Price alerts" title="Price alerts"><Bell size={17}/></Link>
+      </>}
       {authReady && (user
         ? <Link className="cs-pill ghost" href="/account"><UserRound size={15}/> My Account</Link>
         : <Link className="cs-pill ghost" href="/login"><LogIn size={15}/> Sign in</Link>)}
