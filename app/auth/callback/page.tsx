@@ -1,25 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [message, setMessage] = useState("Verifying your account…");
 
   useEffect(() => {
     let active = true;
 
     async function finishAuthentication() {
-      const errorDescription = searchParams.get("error_description");
+      const params = new URLSearchParams(window.location.search);
+      const errorDescription = params.get("error_description");
       if (errorDescription) {
         if (active) setMessage(errorDescription);
         return;
       }
 
-      const code = searchParams.get("code");
+      const code = params.get("code");
       if (!code) {
         if (active) setMessage("The sign-in link is invalid or has expired.");
         return;
@@ -32,7 +32,7 @@ export default function AuthCallbackPage() {
         return;
       }
 
-      const next = searchParams.get("next");
+      const next = params.get("next");
       const destination = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
 
       if (active) {
@@ -47,7 +47,7 @@ export default function AuthCallbackPage() {
     });
 
     return () => { active = false; };
-  }, [router, searchParams]);
+  }, [router]);
 
   return (
     <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}>
