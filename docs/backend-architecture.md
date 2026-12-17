@@ -68,3 +68,27 @@ Do not run this initial schema against the legacy database unless you explicitly
 
 ## Key decision
 Portfolio holdings are not stored as mutable JSON. They are derived from the transaction ledger, which supports auditable history, realized/unrealized P&L, and reliable exports.
+
+
+## Authentication API
+
+- `POST /api/auth/signup` — create an email/password account; returns whether email confirmation is required.
+- `POST /api/auth/login` — verify email/password and establish the SSR cookie session.
+- `POST /api/auth/logout` — revoke the current session.
+- `GET /api/auth/me` — return the minimal current-user profile.
+- `POST /api/auth/oauth` — initiate Google OAuth and return the provider authorization URL.
+- `GET /auth/callback` — exchange the PKCE authorization code for a session.
+
+The browser should call these same-origin endpoints. Do not send access tokens or user IDs in request bodies. The server derives identity from the Supabase session.
+
+## Supabase Auth dashboard configuration
+
+For local development, set the Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to the allowed redirect URLs. For production, add the exact deployed domain's `/auth/callback` URL and set the production Site URL. Do not use a wildcard redirect in production unless there is a deliberate reason.
+
+To enable Google sign-in:
+1. Enable Google in Supabase Authentication -> Sign In / Providers.
+2. Add the OAuth client ID and secret issued by Google.
+3. Register the Supabase project's Auth callback URL shown in the Supabase provider settings as an authorized redirect URI in Google Cloud.
+4. Keep the application redirect URL in Supabase's allowed redirect list.
+
+Email confirmation behavior is controlled by the Supabase Auth email settings. Test signup with confirmation enabled before production.
