@@ -28,7 +28,13 @@ export default function AccountPage() {
         if (profileError) throw profileError;
         if (active) setProfile(data);
       } catch (reason) {
-        if (active) setError(reason instanceof Error ? reason.message : "Unable to load your account.");
+        const message =
+          reason && typeof reason === "object" && "message" in reason && typeof reason.message === "string"
+            ? reason.message
+            : reason instanceof Error
+              ? reason.message
+              : "Unable to load your account. Please refresh and try again.";
+        if (active) setError(message);
       } finally { if (active) setLoading(false); }
     }
     load();
