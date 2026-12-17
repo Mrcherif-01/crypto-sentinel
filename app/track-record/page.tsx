@@ -107,7 +107,7 @@ export default async function TrackRecordPage({ searchParams }: { searchParams: 
         </section>
 
         {s?.demo && <div className="ms-tr-demo" role="alert">DEMO DATA · these numbers are made up to preview the page. They are not real results.</div>}
-        {s && s.storage === "memory" && <div className="ms-tr-warn" role="note">Storage is not switched on for this deployment (no Upstash Redis), so forecasts are not being kept between restarts. The site owner needs to add it before results can build up.</div>}
+        {s && s.storage === "memory" && <div className="ms-tr-warn" role="note">Durable forecast storage is not configured for this deployment. The site owner needs to configure Supabase server storage before forecasts can be kept between restarts.</div>}
 
         {!s ? (
           <div className="panel ms-tr-empty"><h2>Track record unavailable right now.</h2><p>Please try again in a minute.</p></div>
