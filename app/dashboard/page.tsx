@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import DashboardStocks from "@/components/DashboardStocks";
 import RiskNotice from "@/components/RiskNotice";
-import { Activity, ArrowUpRight, BrainCircuit, RefreshCw, Search, ShieldCheck, Sparkles, TrendingUp, Newspaper, ExternalLink, Clock3, UserRound, LogOut, Mail, LockKeyhole, X, Wallet, MessageCircle, Send, Maximize2, Minimize2 } from "lucide-react";
+import { Activity, ArrowUpRight, BrainCircuit, RefreshCw, Search, ShieldCheck, Sparkles, TrendingUp, Newspaper, ExternalLink, Clock3, UserRound, LogOut, Mail, LockKeyhole, X, Wallet, MessageCircle, Send, Maximize2, Minimize2, Bookmark, BookmarkCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -85,6 +85,7 @@ export default function Home() {
   const [portfolioQty,setPortfolioQty] = useState("0.01");
   const [portfolioCost,setPortfolioCost] = useState("");
   const [alerts,setAlerts] = useState<{id:string;symbol:string;direction:"above"|"below";price:number;active:boolean;triggered:boolean}[]>([]);
+  const [wishlist,setWishlist] = useState<string[]>([]);
   const [alertSymbol,setAlertSymbol] = useState("BTCUSDT");
   const [alertDirection,setAlertDirection] = useState<"above"|"below">("above");
   const [alertPrice,setAlertPrice] = useState("");
@@ -165,14 +166,15 @@ export default function Home() {
       setWorkspaceReady(false);
       setPortfolio([]);
       setAlerts([]);
+      setWishlist([]);
       if(session?.user?.id && supabase){
-        const {data,error}=await supabase.from("user_workspace").select("portfolio,alerts").eq("user_id",session.user.id).maybeSingle();
+        const {data,error}=await supabase.from("user_workspace").select("portfolio,alerts,wishlist").eq("user_id",session.user.id).maybeSingle();
         if(cancelled)return;
-        if(!error&&data){setPortfolio(Array.isArray(data.portfolio)?data.portfolio:[]);setAlerts(Array.isArray(data.alerts)?data.alerts:[]);}
-        else if(error)setAuthMessage("Cloud workspace is not ready. Run supabase/schema.sql in your Supabase SQL Editor.");
+        if(!error&&data){setPortfolio(Array.isArray(data.portfolio)?data.portfolio:[]);setAlerts(Array.isArray(data.alerts)?data.alerts:[]);setWishlist(Array.isArray(data.wishlist)?data.wishlist:[]);}
+        else if(error)setAuthMessage("Cloud workspace is not ready. Check the user_workspace table and its wishlist column.");
         setWorkspaceReady(true);
       }else{
-        try{const savedPortfolio=localStorage.getItem("cs-portfolio-v1:guest");const savedAlerts=localStorage.getItem("cs-alerts-v1:guest");if(savedPortfolio)setPortfolio(JSON.parse(savedPortfolio));if(savedAlerts)setAlerts(JSON.parse(savedAlerts));}catch{}
+        try{const savedPortfolio=localStorage.getItem("cs-portfolio-v1:guest");const savedAlerts=localStorage.getItem("cs-alerts-v1:guest");const savedWishlist=localStorage.getItem("cs-wishlist-v1:guest");if(savedPortfolio)setPortfolio(JSON.parse(savedPortfolio));if(savedAlerts)setAlerts(JSON.parse(savedAlerts));if(savedWishlist)setWishlist(JSON.parse(savedWishlist));}catch{}
         setWorkspaceReady(true);
       }
     }
@@ -184,11 +186,11 @@ export default function Home() {
     if(session?.user?.id && supabase){
       const client=supabase;
       const userId=session.user.id;
-      const timer=setTimeout(()=>{client.from("user_workspace").upsert({user_id:userId,portfolio,alerts,updated_at:new Date().toISOString()},{onConflict:"user_id"}).then(({error})=>{if(error)setAuthMessage("Could not sync your workspace. Check the Supabase table and RLS policies.");});},500);
+      const timer=setTimeout(()=>{client.from("user_workspace").upsert({user_id:userId,portfolio,alerts,wishlist,updated_at:new Date().toISOString()},{onConflict:"user_id"}).then(({error})=>{if(error)setAuthMessage("Could not sync your workspace. Check the Supabase table and RLS policies.");});},500);
       return ()=>clearTimeout(timer);
     }
-    if(!session){localStorage.setItem("cs-portfolio-v1:guest",JSON.stringify(portfolio));localStorage.setItem("cs-alerts-v1:guest",JSON.stringify(alerts));}
-  },[portfolio,alerts,session?.user?.id,workspaceReady]);
+    if(!session){localStorage.setItem("cs-portfolio-v1:guest",JSON.stringify(portfolio));localStorage.setItem("cs-alerts-v1:guest",JSON.stringify(alerts));localStorage.setItem("cs-wishlist-v1:guest",JSON.stringify(wishlist));}
+  },[portfolio,alerts,wishlist,session?.user?.id,workspaceReady]);
   useEffect(()=>{
     if(!assets.length)return;
     setAlerts(current=>current.map(alert=>{
@@ -203,6 +205,8 @@ export default function Home() {
   useEffect(() => {
     fetch("/api/news").then(r=>r.ok?r.json():null).then(d=>setNews(d?.items??[])).catch(()=>setNews([]));
   },[]);
+
+  const toggleWishlist = (symbol:string) => setWishlist(current => current.includes(symbol) ? current.filter(item=>item!==symbol) : [...current,symbol]);
 
   const active = assets.find(a=>a.symbol===selected);
   const filtered = useMemo(()=>assets.filter(a=>shortName(a.symbol).toLowerCase().includes(query.toLowerCase())),[assets,query]);
@@ -350,7 +354,7 @@ export default function Home() {
           <div className="chart-wrap">{candles.length?<ResponsiveContainer width="100%" height="100%"><AreaChart data={candles}><defs><linearGradient id="priceFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#F3D46B" stopOpacity={0.28}/><stop offset="100%" stopColor="#F3D46B" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#312c26" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="time" tick={{fill:"#8a827b",fontSize:10}} axisLine={false} tickLine={false}/><YAxis domain={["auto","auto"]} orientation="right" tick={{fill:"#8a827b",fontSize:10}} axisLine={false} tickLine={false} width={64}/><Tooltip contentStyle={{background:"rgba(35,26,21,0.5)",border:"1px solid #3f3831",borderRadius:10}} formatter={(v:any)=>money(Number(v))}/><Area type="monotone" dataKey="price" stroke="#F3D46B" strokeWidth={2} fill="url(#priceFill)" dot={false}/></AreaChart></ResponsiveContainer>:<div className="chart-empty">{loading?"Loading price history…":"Price history unavailable"}</div>}</div>
           <div className="chart-meta"><span>1H interval · Last 36 hours</span><span>Source: Binance Spot</span></div>
         </div>
-        <div className="panel"><div className="panel-head"><div><div className="eyebrow">MARKET SNAPSHOT</div><h3>Asset watchlist</h3></div><span className="tiny-live">● LIVE</span></div><div className="searchbox"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find an asset..."/></div><div className="asset-list">{filtered.map(a=><button className={"asset-row "+(selected===a.symbol?"chosen":"")} key={a.symbol} onClick={()=>setSelected(a.symbol)}><span className={"coin-icon "+shortName(a.symbol).toLowerCase()}>{shortName(a.symbol).slice(0,1)}</span><span className="asset-name"><b>{shortName(a.symbol)}</b><small>{a.symbol}</small></span><span className="asset-price"><b>{money(a.price)}</b><small className={a.change24h>=0?"positive":"negative"}>{a.change24h>=0?"+":""}{a.change24h.toFixed(2)}%</small></span></button>)}</div>{!assets.length&&!loading&&<p className="muted">Waiting for market data provider…</p>}</div>
+        <div className="panel"><div className="panel-head"><div><div className="eyebrow">MARKET SNAPSHOT</div><h3>Asset watchlist</h3></div><span className="tiny-live">● LIVE</span></div><div className="searchbox"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find an asset..."/></div><div className="asset-list">{filtered.map(a=><div className={"asset-row "+(selected===a.symbol?"chosen":"")} key={a.symbol} role="button" tabIndex={0} onClick={()=>setSelected(a.symbol)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelected(a.symbol);}}}><span className={"coin-icon "+shortName(a.symbol).toLowerCase()}>{shortName(a.symbol).slice(0,1)}</span><span className="asset-name"><b>{shortName(a.symbol)}</b><small>{a.symbol}</small></span><span className="asset-price"><b>{money(a.price)}</b><small className={a.change24h>=0?"positive":"negative"}>{a.change24h>=0?"+":""}{a.change24h.toFixed(2)}%</small></span><button type="button" className="icon-button" aria-label={wishlist.includes(a.symbol)?"Remove from watchlist":"Add to watchlist"} title={wishlist.includes(a.symbol)?"Remove from watchlist":"Add to watchlist"} onClick={e=>{e.stopPropagation();toggleWishlist(a.symbol);}}>{wishlist.includes(a.symbol)?<BookmarkCheck size={16}/>:<Bookmark size={16}/>}</button></div>)}</div>{!assets.length&&!loading&&<p className="muted">Waiting for market data provider…</p>}</div>
       </section>
 
 
