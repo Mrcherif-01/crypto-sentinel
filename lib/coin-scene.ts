@@ -149,10 +149,11 @@ const LAYOUT = [
   { x: 2.75, y: 1.25, s: 0.62, rx: -0.55, rz: 0.5, base: 0.9, rate: -1.35 },
   { x: 2.55, y: -1.55, s: 0.7, rx: 0.15, rz: 0.35, base: 2.1, rate: 0.8 },
 ];
+// phones: smaller coins tucked against the screen edges so they never sit under the text
 const LAYOUT_PHONE = [
-  { x: 0.15, y: 0.1, s: 0.95, rx: 0.32, rz: -0.18, base: -0.5, rate: 1 },
-  { x: 0.95, y: 1.65, s: 0.6, rx: -0.55, rz: 0.5, base: 0.9, rate: -1.35 },
-  { x: -0.85, y: -1.55, s: 0.66, rx: 0.15, rz: 0.35, base: 2.1, rate: 0.8 },
+  { x: 1.3, y: -0.55, s: 0.6, rx: 0.32, rz: -0.18, base: -0.5, rate: 1 },
+  { x: -1.3, y: 1.75, s: 0.42, rx: -0.55, rz: 0.5, base: 0.9, rate: -1.35 },
+  { x: -1.35, y: -2.15, s: 0.4, rx: 0.15, rz: 0.35, base: 2.1, rate: 0.8 },
 ];
 
 export function mountCoin(host: HTMLElement, opts: CoinOptions) {
