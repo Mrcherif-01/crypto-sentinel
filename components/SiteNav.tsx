@@ -12,6 +12,8 @@ const ITEMS = [
   { href: "/track-record", label: "Track record", short: "Record", icon: Target, match: (p: string) => p.startsWith("/track-record") },
 ];
 
+type AuthUserResult = { data: { user: { email: string | null } | null } };
+
 function Mark() {
   return <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden><path fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" d="M3 13h4l2.5-6 4 11 2.5-5H21" /></svg>;
 }
@@ -25,11 +27,14 @@ export default function SiteNav() {
     let active = true;
     let client: ReturnType<typeof createClient>;
     try { client = createClient(); } catch { setAuthReady(true); return; }
-    client.auth.getUser().then(({ data }) => {
-      if (active) { setUser(data.user ? { email: data.user.email } : null); setAuthReady(true); }
+    client.auth.getUser().then((result: AuthUserResult) => {
+      if (active) {
+        setUser(result.data.user ? { email: result.data.user.email ?? undefined } : null);
+        setAuthReady(true);
+      }
     }).catch(() => { if (active) setAuthReady(true); });
     const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
-      if (active) setUser(session?.user ? { email: session.user.email } : null);
+      if (active) setUser(session?.user ? { email: session.user.email ?? undefined } : null);
     });
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
